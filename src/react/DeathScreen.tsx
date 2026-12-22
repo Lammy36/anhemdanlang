@@ -25,7 +25,7 @@ const DeathScreenBase = ({ dieReasonMessage, respawnCallback, disconnectCallback
             }}
           />
           <Button
-            label="Disconnect" onClick={() => {
+            label="Title Screen" onClick={() => {
               disconnectCallback()
             }}
           />

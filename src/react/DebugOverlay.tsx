@@ -46,6 +46,7 @@ const DebugOverlayBase = () => {
   const [cursorEntity, setCursorEntity] = useState<Entity | null>(null)
   const [blockInfo, setBlockInfo] = useState<{ customBlockName?: string, modelInfo?: BlockStateModelInfo } | null>(null)
   const [clientTps, setClientTps] = useState(0)
+  const [fps, setFps] = useState(0)
   const [serverTps, setServerTps] = useState(null as null | { value: number, frozen: boolean })
   const minecraftYaw = useRef(0)
   const minecraftQuad = useRef(0)
@@ -191,25 +192,50 @@ const DebugOverlayBase = () => {
     minecraftQuad.current = Math.floor(((minecraftYaw.current + 180) / 90 + 0.5) % 4)
   }, [bot.entity.yaw])
 
+  // FPS for the vanilla "Minecraft <version> (<fps> fps)" line: only counted while F3 is open
+  useEffect(() => {
+    if (!showDebugHud) return
+    let frames = 0
+    let last = performance.now()
+    let raf = 0
+    const loop = (now: number) => {
+      frames++
+      if (now - last >= 1000) {
+        setFps(Math.round(frames * 1000 / (now - last)))
+        frames = 0
+        last = now
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [showDebugHud])
+
   if (!showDebugHud) return null
+
+  const blockPos = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) }
+  const chunkPos = { x: blockPos.x >> 4, y: blockPos.y >> 4, z: blockPos.z >> 4 }
 
   return <>
     <div className={`debug-left-side ${styles['debug-left-side']}`}>
-      <p>Prismarine Web Client ({bot.version})</p>
-      {appViewer.backend?.getDebugOverlay?.().entitiesString && <p>E: {appViewer.backend.getDebugOverlay().entitiesString}</p>}
-      <p>{dimension}</p>
+      {/* Vanilla F3 lines first, then a blank line and the client diagnostics */}
+      <p>Minecraft {bot.version} ({fps} fps)</p>
       <div className={styles.empty} />
       <p>XYZ: {pos.x.toFixed(3)} / {pos.y.toFixed(3)} / {pos.z.toFixed(3)}</p>
-      <p>Chunk: {Math.floor(pos.x % 16)} ~ {Math.floor(pos.z % 16)} in {Math.floor(pos.x / 16)} ~ {Math.floor(pos.z / 16)}</p>
-      <p>Section: {Math.floor(pos.x / 16) * 16}, {Math.floor(pos.y / 16) * 16}, {Math.floor(pos.z / 16) * 16}</p>
+      <p>Block: {blockPos.x} {blockPos.y} {blockPos.z}</p>
+      <p>Chunk: {chunkPos.x} {chunkPos.y} {chunkPos.z} [{blockPos.x & 15} {blockPos.z & 15} in {chunkPos.x} {chunkPos.z}]</p>
+      <p>Facing: {quadsDescription[minecraftQuad.current]} ({minecraftYaw.current.toFixed(1)} / {(bot.entity.pitch * -180 / Math.PI).toFixed(1)})</p>
+      <p>{lightLine}</p>
+      <p>Biome: minecraft:{loadedData.biomesArray[biomeId]?.name ?? 'unknown biome'}</p>
+      <p>Day: {day} Time: {timeOfDay}</p>
+      <div className={styles.empty} />
+      <p>Prismarine Web Client ({bot.version})</p>
+      {appViewer.backend?.getDebugOverlay?.().entitiesString && <p>E: {appViewer.backend.getDebugOverlay().entitiesString}</p>}
+      <p>Dimension: {dimension}</p>
       <p>Packets: {packetsString}</p>
       <p>Client TPS: {clientTps} {serverTps ? `Server TPS: ${serverTps.value} ${serverTps.frozen ? '(frozen)' : ''}` : ''}</p>
       <p>Facing (viewer): {bot.entity.yaw.toFixed(3)} {bot.entity.pitch.toFixed(3)}</p>
-      <p>Facing (minecraft): {quadsDescription[minecraftQuad.current]} ({minecraftYaw.current.toFixed(1)} {(bot.entity.pitch * -180 / Math.PI).toFixed(1)})</p>
-      <p>{lightLine}</p>
-
-      <p>Biome: minecraft:{loadedData.biomesArray[biomeId]?.name ?? 'unknown biome'}</p>
-      <p>Day: {day} Time: {timeOfDay}</p>
+      <p>Section: {Math.floor(pos.x / 16) * 16}, {Math.floor(pos.y / 16) * 16}, {Math.floor(pos.z / 16) * 16}</p>
       <div className={styles.empty} />
       {Object.entries(appViewer.backend?.getDebugOverlay?.()['left'] ?? {}).map(([name, value]) => <p key={name}>{name}: {value}</p>)}
     </div>

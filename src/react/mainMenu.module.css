@@ -1,7 +1,10 @@
 .root {
     --top-offset: 30px;
+    position: relative;
+    z-index: 1;
 }
 
+/* Vanilla LogoRenderer: logo at y = 30, 256x44 GUI px (the 1024x256 texture is drawn 4x down) */
 .game-title {
     position: fixed;
     top: var(--top-offset);
@@ -10,16 +13,6 @@
     justify-content: center;
 }
 
-.game-title .minec {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    background-image: var(--title-gui);
-    background-size: 256px;
-    width: 155px;
-    height: 44px;
-}
 .game-title .minecraft {
     display: block;
     position: relative;
@@ -29,48 +22,43 @@
     height: 44px;
 }
 
-.game-title .raft {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 155px;
-    background-image: var(--title-gui);
-    background-size: 256px;
-    width: 155px;
-    height: 44px;
-    background-position-y: -45px;
-}
-
+/* "WEB EDITION" under the logo, 128x16 (vanilla edition texture is drawn at 1/4 of its 512x64 size) */
 .game-title .edition {
     display: block;
     position: absolute;
-    top: 37px;
-    left: calc((512px / 2 - 176px / 2) / 2);
+    top: 38px;
+    left: 50%;
+    transform: translateX(-50%);
     background-image: url('../../assets/edition.png');
-    background-size: 128px;
+    background-size: 128px 16px;
     background-repeat: no-repeat;
-    width: 100%;
-    height: 14px;
+    width: 128px;
+    height: 16px;
 }
 
+/* Vanilla SplashRenderer: centred at (width/2 + 123, 65), rotated -20°, scale 1.8 pulsing to 1.7 */
 .splash {
     position: absolute;
-    top: 32px;
-    left: 227px;
-    color: #ff0;
-    transform: translate(-50%, -50%) rotateZ(-20deg) scale(1);
+    top: 35px;
+    left: calc(50% + 123px);
+    color: var(--mc-yellow, #ffff00);
+    transform: translate(-50%, -50%) rotate(-20deg) scale(1.8);
+    transform-origin: center;
     width: max-content;
-    text-shadow: 1px 1px #220;
-    font-size: 10px;
-    animation: splashAnim 400ms infinite alternate linear;
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: var(--mc-font-size, 8px);
+    line-height: var(--mc-line-height, 9px);
+    text-shadow: var(--mc-yellow-shadow, 1px 1px #3f3f00);
+    animation: splashAnim 500ms infinite alternate linear;
 }
 
 @keyframes splashAnim {
     to {
-        transform: translate(-50%, -50%) rotateZ(-20deg) scale(1.07);
+        transform: translate(-50%, -50%) rotate(-20deg) scale(1.7);
     }
 }
 
+/* Vanilla TitleScreen: buttons start at height/4 + 48, 200 px wide, 4 px apart */
 .menu {
     display: flex;
     flex-direction: column;
@@ -89,6 +77,14 @@
     width: 100%;
 }
 
+.icon-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0 4px;
+    width: 100%;
+}
+
 .bottom-info {
     display: flex;
     flex-direction: row;
@@ -98,27 +94,42 @@
     bottom: -1px;
     left: 1px;
     width: calc(100% - 2px);
-    color: white;
-    text-shadow: 1px 1px #222;
-    font-size: 10px;
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: var(--mc-font-size, 8px);
+    line-height: var(--mc-line-height, 9px);
+    color: var(--mc-text, white);
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
     padding-left: calc(env(safe-area-inset-left) / 2);
 }
 
+.version-text {
+    cursor: default;
+}
+
+.bottom-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+    padding-right: calc(env(safe-area-inset-right) / 2);
+}
+
 .product-info {
+    cursor: pointer;
 }
 
 .product-description {
     display: flex;
     flex-direction: column;
-    gap: 3;
+    gap: 2px;
     align-items: flex-end;
     text-align: right;
-    padding-right: calc(env(safe-area-inset-right) / 2);
 }
 
 .product-link {
     display: flex;
-    gap: 2;
+    gap: 2px;
     justify-content: flex-end;
 }
 
@@ -128,8 +139,3 @@
     }
 }
 
-.maps-provider {
-    position: fixed;
-    top: 5px;
-    left: 5px;
-}

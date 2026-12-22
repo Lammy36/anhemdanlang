@@ -1,3 +1,4 @@
+/* Vanilla sidebar: per-line translucent black background, 8px Mojangles, red numbers on the right */
 .scoreboard-container {
   z-index: -2;
   /* pointer-events: none; */
@@ -6,32 +7,31 @@
   right: 0px;
   top: 50%;
   transform: translateY(-50%);
-  background-color: rgba(0, 0, 0, 0.4);
-  min-width: 100px;
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  padding-inline: 5px;
-  font-size: 0.5rem;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
+  font-size: var(--mc-font-size, 8px);
+  line-height: var(--mc-line-height, 9px);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   max-height: 70%;
   overflow: hidden;
 }
 
-@media (max-width: 800px) {
-  .scoreboard-container {
-    font-size: 0.4rem;
-  }
-}
-
 .scoreboard-title {
   text-align: center;
+  padding: 0 2px;
+  background-color: rgba(0, 0, 0, 0.4);
 }
 
 .item-container {
   display: flex;
+  padding: 0 2px;
+  background-color: rgba(0, 0, 0, 0.4);
 }
 
 .item-value {
   margin-left: auto;
-  color: lightcoral;
+  padding-left: 8px;
+  color: var(--mc-red, #ff5555);
 }

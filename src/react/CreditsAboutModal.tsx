@@ -12,7 +12,7 @@ export default () => {
   return (
     <Screen
       title=""
-      backdrop
+      backdrop='dirt'
       className={styles.modalScreen}>
       <div className={styles.container}>
         <h2 className={styles.title}>Minecraft Open Source JS Edition</h2>

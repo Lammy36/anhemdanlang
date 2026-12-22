@@ -57,13 +57,19 @@ const NotificationBase = ({
           scale: type === 'progress' ? undefined : 0.9,
           transformOrigin: type === 'progress' ? undefined : 'right',
           whiteSpace: 'nowrap',
-          fontSize: '9px',
+          fontFamily: 'var(--mc-font, mojangles, minecraft, monospace)',
+          fontSize: 'var(--mc-font-size, 8px)',
+          lineHeight: 'var(--mc-line-height, 9px)',
+          color: 'var(--mc-text, #fff)',
+          textShadow: 'var(--mc-text-shadow, 1px 1px #3f3f3f)',
           display: 'flex',
           gap: 4,
           alignItems: 'center',
           padding: '4px 5px',
-          background: isError ? 'rgba(255, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.7)',
-          borderRadius: top === 0 ? '0 0 0 5px' : '5px',
+          background: isError ? 'rgba(60, 16, 16, 0.96)' : 'rgba(20, 20, 20, 0.96)',
+          border: `2px solid ${isError ? 'var(--mc-red, #ff5555)' : '#000000'}`,
+          boxShadow: 'inset 0 0 0 1px #555555',
+          borderRadius: 0,
           pointerEvents: action ? 'auto' : 'none',
           zIndex: isLoader ? 10 : 1200,
         }}
@@ -88,7 +94,7 @@ const NotificationBase = ({
           <div style={{
             fontSize: '7px',
             whiteSpace: 'nowrap',
-            color: 'lightgray',
+            color: 'var(--mc-text-muted, #a0a0a0)',
             marginTop: 3,
           }}>
             {translate(subMessage)}

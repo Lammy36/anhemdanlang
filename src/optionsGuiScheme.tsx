@@ -421,7 +421,7 @@ export const settingsTabs: SettingsTab[] = [
       renderDistanceRow,
       { option: 'fov', text: 'Field of View', min: 30, max: 110, unit: '', tooltip: 'How wide you see. Higher shows more around you, lower looks zoomed in.' },
       custom('Mouse Sensitivity', () => <OptionRow item={{ option: 'mouseSensX', text: 'Mouse Sensitivity' }} />, 'mouse look', isDesktopPointer),
-      { option: 'guiScale', max: 4, min: 1, unit: '', delayApply: true, text: 'GUI Scale', tooltip: 'Size of the whole interface. Applies when you release the slider.' },
+      { option: 'guiScale', max: 4, min: 0, unit: '', delayApply: true, valueText: value => (value === 0 ? 'Auto' : String(value)), text: 'GUI Scale', tooltip: 'Size of the whole interface. Auto picks the largest scale that fits the screen (vanilla default). Applies when you release the slider.' },
       { option: 'volume', text: 'Master Volume' },
       musicVolumeRow,
       custom('Visual Preset', () => <VisualPresetRow />, 'profile vanilla default maximum quality', showQuickVisualPreset),
@@ -436,7 +436,7 @@ export const settingsTabs: SettingsTab[] = [
   {
     // field of view and render distance live in Quick
     id: 'general',
-    label: 'Content',
+    label: 'Resource Packs',
     icon: 'folder',
     items: [
       { section: 'Resource Packs & Mods' },
@@ -447,7 +447,7 @@ export const settingsTabs: SettingsTab[] = [
   },
   {
     id: 'graphics',
-    label: 'Graphics',
+    label: 'Video Settings',
     icon: 'monitor',
     items: [
       custom('Graphics powered by', () => <PoweredByRow />, 'three.js renderer engine'),
@@ -468,8 +468,6 @@ export const settingsTabs: SettingsTab[] = [
       { option: 'starfieldRendering' },
       { option: 'renderEntities' },
       { option: 'renderEars', text: 'Deadmau5 Ears', tooltip: 'Render ears for all players whose skin has them. Turn it off if some skins show ears that should not be there (skins made for other games draw that part of the texture wrong).' },
-      { section: 'Menu' },
-      { option: 'menuBackgroundMode', text: 'Menu Background' },
     ],
     advanced: [
       { section: 'Performance', anchor: 'renderer-advanced' },
@@ -499,7 +497,7 @@ export const settingsTabs: SettingsTab[] = [
     icon: 'layout',
     items: [
       { section: 'Display', anchor: 'interface' },
-      { option: 'guiScale', max: 4, min: 1, unit: '', delayApply: true, text: 'GUI Scale', tooltip: 'Size of the whole interface. Applies when you release the slider.' },
+      { option: 'guiScale', max: 4, min: 0, unit: '', delayApply: true, valueText: value => (value === 0 ? 'Auto' : String(value)), text: 'GUI Scale', tooltip: 'Size of the whole interface. Auto picks the largest scale that fits the screen (vanilla default). Applies when you release the slider.' },
       { option: 'highlightBlockColor', text: 'Block Highlight Color' },
       { option: 'showMinimap', text: 'Minimap', requiresRestart: true },
       { section: 'First Person' },

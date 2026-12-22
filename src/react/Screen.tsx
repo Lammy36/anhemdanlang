@@ -16,7 +16,7 @@ const ScreenDirtBgBase = () => {
 }
 export const ScreenDirtBg = withInjectableUi(ScreenDirtBgBase, 'screenDirtBg')
 
-const ScreenBase = ({ title, children, backdrop = true, style, className = '', titleSelectable, titleMarginTop, contentStyle }: Props) => {
+const ScreenBase = ({ title, children, backdrop = 'dirt', style, className = '', titleSelectable, titleMarginTop, contentStyle }: Props) => {
   return (
     <>
       {backdrop === 'dirt' ? <ScreenDirtBg /> : backdrop ? <div className="backdrop" /> : null}

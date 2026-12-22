@@ -63,7 +63,8 @@ export const contro = new ControMax({
     general: {
       inventory: ['KeyE', 'X'],
       drop: ['KeyQ', 'B'],
-      dropStack: [null],
+      /** vanilla Ctrl+Q drops the whole stack (ControMax modifier bind) */
+      dropStack: ['ControlLeft+KeyQ'],
       // game interactions
       nextHotbarSlot: [null, 'Right Bumper'],
       prevHotbarSlot: [null, 'Left Bumper'],
@@ -1068,6 +1069,22 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'F1' || e.repeat || !isGameActive(true)) return
   e.preventDefault()
   miscUiState.showUI = !miscUiState.showUI
+})
+
+// vanilla F3+Q: while F3 is held, Q opens the debug (F3) help list (F3 is not a modifier, so it is tracked by hand)
+let f3Held = false
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'F3') {
+    f3Held = true
+    return
+  }
+  if (e.code === 'KeyQ' && f3Held && !e.repeat && isGameActive(true)) {
+    e.preventDefault()
+    void onF3LongPress()
+  }
+})
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'F3') f3Held = false
 })
 
 // #region experimental debug things

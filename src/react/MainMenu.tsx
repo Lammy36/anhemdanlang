@@ -19,6 +19,7 @@ import { pixelartIcons } from './PixelartIcon'
 import useLongPress from './useLongPress'
 import PauseLinkButtons from './PauseLinkButtons'
 import CreditsBookButton from './CreditsBookButton'
+import PanoramaBackground from './PanoramaBackground'
 import { withInjectableUi } from './extendableSystem'
 
 type Action = (e: React.MouseEvent<HTMLButtonElement>) => void
@@ -143,28 +144,18 @@ const MainMenuBase = ({
   )
 
   return (
-    <div className={styles.root}>
-      <div className={styles['game-title']}>
-        <div className={styles.minecraft}>
-          <div className={styles.edition} />
-          <span className={styles.splash}>{splashText}</span>
+    <>
+      <PanoramaBackground />
+      <div className={styles.root}>
+        <div className={styles['game-title']}>
+          <div className={styles.minecraft}>
+            <div className={styles.edition} />
+            <span className={styles.splash}>{splashText}</span>
+          </div>
         </div>
-      </div>
 
-      <div className={styles.menu}>
-        <ButtonWithTooltip
-          initialTooltip={{
-            content: 'Connect to Java servers!',
-            placement: 'top',
-          }}
-          {...connectToServerLongPress}
-          data-test-id='servers-screen-button'
-        >
-          Connect to server
-        </ButtonWithTooltip>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div className={styles.menu}>
           <ButtonWithTooltip
-            style={{ width: 150 }}
             {...singleplayerLongPress}
             data-test-id='singleplayer-button'
             disabled={!singleplayerAvailable}
@@ -176,88 +167,99 @@ const MainMenuBase = ({
           >
             Singleplayer
           </ButtonWithTooltip>
-
           <ButtonWithTooltip
-            disabled={!mapsProvider}
-            // className={styles['maps-provider']}
-            icon={pixelartIcons.map}
-            initialTooltip={{ content: 'Explore maps to play from provider!', placement: 'top-start' }}
-            onClick={() => mapsProvider && openURL(httpsRegex.test(mapsProvider) ? mapsProvider : 'https://' + mapsProvider, false)}
-          />
-
-          <ButtonWithTooltip
-            data-test-id='select-file-folder'
-            icon={pixelartIcons.folder}
-            onClick={openFileAction}
             initialTooltip={{
-              content: 'Load any Java world save' + (haveDirectoryPicker() ? '' : ' (zip)!'),
-              placement: 'bottom-start',
+              content: 'Connect to Java servers!',
+              placement: 'top',
             }}
-          />
-        </div>
-        <Button
-          onClick={optionsAction}
-        >
-          Options
-        </Button>
-        <div className={styles['menu-row']}>
-          <PauseLinkButtons />
-        </div>
-        <CreditsBookButton />
-      </div>
-
-      <div className={styles['bottom-info']}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 10, color: 'gray' }} title={versionTooltip || undefined} {...versionLongPress}>{builtAgo ?? versionText}</span>
-          <span
-            title={`${versionTitle} (click to reload)`}
-            onClick={onVersionStatusClick}
-            className={styles['product-info']}
+            {...connectToServerLongPress}
+            data-test-id='servers-screen-button'
           >
-            <span style={{
-              position: 'absolute',
-              left: '-9999px',
-              width: '1px',
-              height: '1px',
-              overflow: 'hidden',
-              clip: 'rect(1px, 1px, 1px, 1px)',
-              whiteSpace: 'nowrap'
-            }}>
-              Prismarine Web Client
-            </span>
+            Multiplayer
+          </ButtonWithTooltip>
+          <Button
+            onClick={optionsAction}
+          >
+            Options...
+          </Button>
+          <div className={styles['icon-row']}>
+            <ButtonWithTooltip
+              style={{ width: 20 }}
+              disabled={!mapsProvider}
+              icon={pixelartIcons.map}
+              initialTooltip={{ content: 'Explore maps to play from provider!', placement: 'top-start' }}
+              onClick={() => mapsProvider && openURL(httpsRegex.test(mapsProvider) ? mapsProvider : 'https://' + mapsProvider, false)}
+            />
 
-            {appConfig?.rightSideText} {versionStatus}
-          </span>
-        </div>
-        <span className={styles['product-description']}>
-          <div className={styles['product-link']}>
-            {linksParsed?.map(([name, link], i, arr) => {
-              if (!link.startsWith('http')) link = `https://${link}`
-              const finalLink = link
-              return <div style={{
-                color: 'lightgray',
-                fontSize: 8,
-              }}>
-                <a
-                  key={name}
-                  style={{
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                    textDecoration: 'underline',
-                  }}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    openURL(finalLink, false)
-                  }}
-                >{name}
-                </a>
-                {i < arr.length - 1 && <span style={{ marginLeft: 2 }}>·</span>}
-              </div>
-            })}
+            <ButtonWithTooltip
+              style={{ width: 20 }}
+              data-test-id='select-file-folder'
+              icon={pixelartIcons.folder}
+              onClick={openFileAction}
+              initialTooltip={{
+                content: 'Load any Java world save' + (haveDirectoryPicker() ? '' : ' (zip)!'),
+                placement: 'top-start',
+              }}
+            />
+            <CreditsBookButton />
           </div>
-        </span>
+          <div className={styles['menu-row']}>
+            <PauseLinkButtons />
+          </div>
+        </div>
+
+        <div className={styles['bottom-info']}>
+          <span className={styles['version-text']} title={versionTooltip || undefined} {...versionLongPress}>{builtAgo ?? versionText}</span>
+          <div className={styles['bottom-right']}>
+            <span
+              title={`${versionTitle} (click to reload)`}
+              onClick={onVersionStatusClick}
+              className={styles['product-info']}
+            >
+              <span style={{
+                position: 'absolute',
+                left: '-9999px',
+                width: '1px',
+                height: '1px',
+                overflow: 'hidden',
+                clip: 'rect(1px, 1px, 1px, 1px)',
+                whiteSpace: 'nowrap'
+              }}>
+                Prismarine Web Client
+              </span>
+
+              {appConfig?.rightSideText} {versionStatus}
+            </span>
+            <div className={styles['product-description']}>
+              <div className={styles['product-link']}>
+                {linksParsed?.map(([name, link], i, arr) => {
+                  if (!link.startsWith('http')) link = `https://${link}`
+                  const finalLink = link
+                  return <div key={name} style={{
+                    color: 'lightgray',
+                    fontSize: 8,
+                  }}>
+                    <a
+                      style={{
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer',
+                        textDecoration: 'underline',
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        openURL(finalLink, false)
+                      }}
+                    >{name}
+                    </a>
+                    {i < arr.length - 1 && <span style={{ marginLeft: 2 }}>·</span>}
+                  </div>
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 

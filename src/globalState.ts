@@ -174,6 +174,10 @@ export const gameAdditionalState = proxy({
   isSprinting: false,
   isSneaking: false,
   isZooming: false,
+  /** Vanilla attack strength scale 0..1 (1 = fully charged), updated every physics tick */
+  attackStrength: 1,
+  /** Whether the crosshair is aiming at a living entity (for the full attack indicator sprite) */
+  lookingAtLivingEntity: false,
   warps: [] as WorldWarp[],
   noConnection: false,
   poorConnection: false,

@@ -1,8 +1,9 @@
 import { proxy, useSnapshot } from 'valtio'
 import { subscribeKey } from 'valtio/utils'
-import { useMedia } from 'react-use'
 import { options, watchValue } from './optionsStorage'
-import { useScale } from './react/UIProvider'
+import { resolveGuiScale } from './core/guiScale'
+
+export { calculateGuiScale, resolveGuiScale } from './core/guiScale'
 
 export const currentScaling = proxy({
   scale: 1,
@@ -10,24 +11,9 @@ export const currentScaling = proxy({
 window.currentScaling = currentScaling
 
 const setScale = () => {
-  const scaleValues = [
-    { maxWidth: 980, maxHeight: null, scale: 2 },
-    { maxWidth: null, maxHeight: 390, scale: 1.5 }, // todo allow to set the scaling at 360-400 (dynamic scaling setting)
-    { maxWidth: 620, maxHeight: null, scale: 1 },
-
-    { maxWidth: 620, minHeight: 240, scale: 1.4 },
-  ]
-
   const { innerWidth, innerHeight } = window
-
-  let result = options.guiScale
-  for (const { maxWidth, maxHeight, scale, minHeight } of scaleValues) {
-    if ((!maxWidth || innerWidth <= maxWidth) && (!maxHeight || innerHeight <= maxHeight) && (!minHeight || innerHeight >= minHeight)) {
-      result = scale
-    }
-  }
-
-  currentScaling.scale = result
+  // 0 = Auto (vanilla default), 1..4 = fixed scale; the screen never gets less than 320×240 GUI pixels
+  currentScaling.scale = resolveGuiScale(options.guiScale, innerWidth, innerHeight)
 }
 
 

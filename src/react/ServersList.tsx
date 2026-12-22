@@ -1,5 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useSnapshot } from 'valtio'
+import serverPing1 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/ping_1.png'
+import serverPing2 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/ping_2.png'
+import serverPing3 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/ping_3.png'
+import serverPing4 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/ping_4.png'
+import serverPing5 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/ping_5.png'
+import serverPinging1 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/pinging_1.png'
+import serverPinging2 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/pinging_2.png'
+import serverPinging3 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/pinging_3.png'
+import serverPinging4 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/pinging_4.png'
+import serverPinging5 from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/pinging_5.png'
+import serverUnreachable from 'mc-assets/dist/other-textures/latest/gui/sprites/server_list/unreachable.png'
+import { getPingLevel } from '../core/pingLevel'
 import { isMobile } from 'minecraft-renderer/src/lib/simpleUtils'
 import { miscUiState, showModal } from '../globalState'
 import { appQueryParams } from '../appParams'
@@ -79,11 +91,25 @@ export interface ServerListItem {
 
 export type ServerAction = 'load' | 'edit' | 'delete' | 'share'
 
+const PINGING_FRAMES = [serverPinging1, serverPinging2, serverPinging3, serverPinging4, serverPinging5]
+const SERVER_PING_ICONS = { 1: serverPing1, 2: serverPing2, 3: serverPing3, 4: serverPing4, 5: serverPing5, unknown: serverPing5 }
+
+/** Vanilla server list ping icon: 5 bars (150/300/600/1000 ms steps), the pinging animation, or unreachable */
 const SignalBars = ({ status, ping }: { status: ServerListItem['status'], ping?: number }) => {
-  const level = status === 'online' ? ping === undefined ? 4 : ping < 100 ? 4 : ping < 200 ? 3 : ping < 400 ? 2 : 1 : 0
-  return <span className={`${styles.bars} ${status === 'loading' ? styles.barsLoading : ''} ${status === 'offline' ? styles.barsOffline : ''}`} aria-hidden>
-    {[1, 2, 3, 4].map(i => <span key={i} className={i <= level ? styles.barOn : ''} style={{ height: 2 + i * 2 }} />)}
-  </span>
+  const [pingingFrame, setPingingFrame] = useState(0)
+  useEffect(() => {
+    if (status !== 'loading') return
+    const id = setInterval(() => setPingingFrame(frame => (frame + 1) % PINGING_FRAMES.length), 150)
+    return () => clearInterval(id)
+  }, [status])
+
+  let src: string
+  if (status === 'offline') src = serverUnreachable
+  else if (status === 'loading') src = PINGING_FRAMES[pingingFrame]
+  else if (status === 'online') src = SERVER_PING_ICONS[getPingLevel(ping)]
+  else src = serverUnreachable
+
+  return <img className={styles.bars} src={src} alt="" aria-hidden />
 }
 
 const ServerRow = ({ server, selected, lockedEditing, onSelect, onAction, rowRef }: {

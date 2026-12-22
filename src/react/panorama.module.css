@@ -1,0 +1,87 @@
+/* Vanilla main-menu panorama: a 90° FOV cubemap seen from the inside (six faces), rotating slowly.
+   The viewport is scaled by --guiScale (it lives in #ui-root), so the depth is measured in GUI pixels
+   by the component (vanilla camera FOV 85°: depth = height / 2 / tan(42.5°) ≈ height / 1.83). */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  perspective: var(--panorama-depth, 600px);
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.camera {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  /* the eye of the perspective is at +depth: putting the cube centre there puts the camera inside the cube */
+  transform: translateZ(var(--panorama-depth, 600px));
+}
+
+.cube {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: panorama-spin 240s linear infinite;
+}
+
+.face {
+  position: absolute;
+  left: -500px;
+  top: -500px;
+  width: 1000px;
+  height: 1000px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* vanilla samples the panorama with linear filtering */
+  image-rendering: auto;
+  backface-visibility: hidden;
+}
+
+/* Faces point inward so the raw panorama images read upright from inside the cube.
+   Mapping matches the vanilla cubemap: panorama_0 front, panorama_1 left, panorama_2 back,
+   panorama_3 right, panorama_4 top, panorama_5 bottom. */
+.front {
+  transform: translateZ(-500px);
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(-500px);
+}
+
+.right {
+  transform: rotateY(-90deg) translateZ(-500px);
+}
+
+.left {
+  transform: rotateY(90deg) translateZ(-500px);
+}
+
+.top {
+  transform: rotateX(-90deg) translateZ(-500px);
+}
+
+.bottom {
+  transform: rotateX(90deg) translateZ(-500px);
+}
+
+@keyframes panorama-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube {
+    animation: none;
+  }
+}

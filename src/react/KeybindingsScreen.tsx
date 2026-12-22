@@ -296,7 +296,7 @@ export default ({
   }
 
   return <Context.Provider value={context}>
-    <Screen title="Keybindings" backdrop>
+    <Screen title="Keybindings" backdrop='dirt'>
       {awaitingInputType && <AwaitingInputOverlay isGamepad={awaitingInputType === 'gamepad'} />}
       <div
         className={styles.container}

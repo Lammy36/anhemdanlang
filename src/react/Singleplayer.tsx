@@ -218,7 +218,7 @@ const SingleplayerBase = ({
   return <div ref={containerRef} hidden={hidden}>
     <ScreenDirtBg />
     <div className={classNames('fullscreen', styles.root)}>
-      <span className={classNames('screen-title', styles.title)}>{serversLayout ? 'Join Java Servers' : 'Select Saved World'}</span>
+      <span className={classNames('screen-title', styles.title)}>{serversLayout ? 'Join Java Servers' : 'Select World'}</span>
       {searchRowChildrenOverride || <div style={{ display: 'flex', flexDirection: 'column' }}>
         <Input autoFocus value={search} onChange={({ target: { value } }) => setSearch(value)} />
       </div>}
@@ -291,8 +291,8 @@ const SingleplayerBase = ({
                 ))
               })()
               : <div style={{
-                fontSize: 10,
-                color: error ? 'red' : 'lightgray',
+                fontSize: 'var(--mc-font-size, 8px)',
+                color: error ? 'var(--mc-red, #ff5555)' : 'var(--mc-text-muted, #a0a0a0)',
               }}>{error || 'Loading (check #dev console if loading too long)...'}
               </div>
           }
@@ -309,21 +309,26 @@ const SingleplayerBase = ({
           }
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 400, paddingBottom: 3, alignItems: 'center', }}>
-        {firstRowChildrenOverride || <div>
-          <Button rootRef={firstButton} disabled={!focusedWorld} onClick={() => onWorldAction('load', focusedWorld)}>Load World</Button>
-          <Button onClick={() => onGeneralAction('create')} disabled={isReadonly}>Create New World</Button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 3, alignItems: 'center', }}>
+        {firstRowChildrenOverride || <div className={styles.footerRow}>
+          <Button rootRef={firstButton} style={{ width: 150 }} disabled={!focusedWorld} onClick={() => onWorldAction('load', focusedWorld)}>Play Selected World</Button>
+          <Button style={{ width: 150 }} onClick={() => onGeneralAction('create')} disabled={isReadonly}>Create New World</Button>
         </div>}
-        <div style={{
-          ...secondRowStyles,
-          ...isSmallWidth ? { display: 'grid', gridTemplateColumns: '1fr 1fr' } : {}
-        }}>
+        <div
+          className={styles.footerRow}
+          style={{
+            ...secondRowStyles,
+            ...isSmallWidth ? { display: 'grid', gridTemplateColumns: '1fr 1fr' } : {}
+          }}
+        >
           {serversLayout ? <Button style={{ width: 100 }} disabled={!focusedWorld || lockedEditing} onClick={() => onWorldAction('edit', focusedWorld)}>Edit</Button> : <Button style={{ width: 100 }} disabled={!focusedWorld} onClick={() => onWorldAction('export', focusedWorld)}>Export</Button>}
           <Button style={{ width: 100 }} disabled={!focusedWorld || lockedEditing} onClick={() => onWorldAction('delete', focusedWorld)}>Delete</Button>
           {serversLayout ?
             <Button style={{ width: 100 }} onClick={() => onGeneralAction('create')} disabled={lockedEditing}>Add</Button> :
             <Button style={{ width: 100 }} onClick={() => onWorldAction('edit', focusedWorld)} disabled>Edit</Button>}
-          <Button style={{ width: 100 }} onClick={() => onGeneralAction('cancel')}>Cancel</Button>
+        </div>
+        <div className={styles.footerRow}>
+          <Button style={{ width: 150 }} onClick={() => onGeneralAction('cancel')}>Cancel</Button>
         </div>
       </div>
     </div>

@@ -2,19 +2,23 @@
   position: relative;
   display: flex;
   align-items: center;
-  font-size: 10px;
+  font-size: var(--mc-font-size, 8px);
   width: 200px;
   height: 20px;
-  background: black;
-  border: 1px solid grey;
-  box-sizing: content-box;
+  background: var(--mc-text-field-bg, black);
+  border: 1px solid var(--mc-text-field-border, #a0a0a0);
+  box-sizing: border-box;
+}
+
+.container:focus-within {
+  border-color: var(--mc-text-field-border-focus, #fff);
 }
 
 .input {
   border: none;
   background: none;
   height: 100%;
-  font-family: minecraft, mojangles, monospace;
-  color: white;
-  text-shadow: 1px 1px #222;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
+  color: var(--mc-text, white);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
 }

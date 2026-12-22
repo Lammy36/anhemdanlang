@@ -1,3 +1,10 @@
+import ping1 from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_1.png'
+import ping2 from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_2.png'
+import ping3 from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_3.png'
+import ping4 from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_4.png'
+import ping5 from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_5.png'
+import pingUnknown from 'mc-assets/dist/other-textures/latest/gui/sprites/icon/ping_unknown.png'
+import { getPingLevel } from '../core/pingLevel'
 import MessageFormattedString from './MessageFormattedString'
 import './PlayerListOverlay.css'
 
@@ -12,8 +19,10 @@ type PlayerListOverlayProps = {
   style?: React.CSSProperties
 }
 
-/** colour of the ping, at vanilla's signal bar steps (150 / 300 / 600 / 1000 ms) */
-const pingClass = (ping: number) => (ping < 150 ? 'good' : ping < 300 ? 'ok' : ping < 600 ? 'slow' : 'bad')
+const PING_ICONS = { 1: ping1, 2: ping2, 3: ping3, 4: ping4, 5: ping5, unknown: pingUnknown }
+
+/** Vanilla PlayerListHud signal bars (150/300/600/1000 ms steps, unknown when not sent) */
+export const getPingIcon = (ping: number | undefined) => PING_ICONS[getPingLevel(ping)]
 
 const hasText = (message: PlayerListOverlayProps['tablistHeader']) => message !== null && message !== undefined && message !== '' && JSON.stringify(message) !== '{"text":""}'
 
@@ -30,11 +39,7 @@ export default ({ playersLists, clientId, tablistHeader, tablistFooter, style }:
           {list.map(player => (
             <div key={player.uuid ?? player.username} className={`playerlist-entry${clientId === player.uuid ? ' active-player' : ''}`} id={`plist-player-${player.uuid}`}>
               <MessageFormattedString message={player.displayName ?? player.username} />
-              {/* unknown (singleplayer, servers that do not send it) or not measured yet: nothing instead of " ms" */}
-              {typeof player.ping === 'number' && player.ping > 0 && <div className="playerlist-ping">
-                <p className={`playerlist-ping-value ping-${pingClass(player.ping)}`}>{player.ping}</p>
-                <p className="playerlist-ping-label">ms</p>
-              </div>}
+              <img className="playerlist-ping" src={getPingIcon(player.ping)} alt="" aria-hidden />
             </div>
           ))}
         </div>

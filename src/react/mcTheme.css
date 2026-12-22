@@ -1,0 +1,67 @@
+/* Vanilla Minecraft: Java Edition UI tokens.
+   Sizes are GUI pixels: the UI root is scaled by --guiScale (integer, like vanilla).
+   Colours and metrics follow the vanilla screens (white text with #3F3F3F shadow, #A0A0A0 muted,
+   #FFFF00 splash with #3F3F00 shadow, #100010 tooltip with purple border, 32px dirt tiles at 25% brightness). */
+:root {
+  --mc-font: mojangles, minecraft, monospace;
+  --mc-font-size: 8px;
+  --mc-line-height: 9px;
+
+  --mc-text: #ffffff;
+  --mc-text-shadow: 1px 1px 0 #3f3f3f;
+  --mc-text-muted: #a0a0a0;
+  --mc-text-muted-shadow: 1px 1px 0 #252525;
+  --mc-text-hover: #ffffa0;
+  --mc-text-disabled: #a0a0a0;
+  --mc-text-disabled-shadow: 1px 1px 0 #252525;
+
+  --mc-yellow: #ffff00;
+  --mc-yellow-shadow: 1px 1px 0 #3f3f00;
+  --mc-red: #ff5555;
+  --mc-green: #55ff55;
+  --mc-gold: #ffaa00;
+  --mc-aqua: #55ffff;
+  --mc-gray: #a0a0a0;
+  --mc-dark-gray: #555555;
+
+  /* vanilla Screen.renderDirtBackground: 16px texture tiled at 32 GUI px, tinted to 25% brightness */
+  --mc-dirt-tile: 32px;
+
+  --mc-panel-bg: #c6c6c6;
+  --mc-panel-border: #000000;
+  --mc-tooltip-bg: #100010;
+  --mc-tooltip-border: #5000ff;
+  --mc-tooltip-border-inner: #28007f;
+  --mc-text-field-bg: #000000;
+  --mc-text-field-border: #a0a0a0;
+  --mc-text-field-border-focus: #ffffff;
+}
+
+/* Vanilla text: 8px Mojangles, hard 1px shadow */
+.mc-text {
+  font-family: var(--mc-font);
+  font-size: var(--mc-font-size);
+  line-height: var(--mc-line-height);
+  color: var(--mc-text);
+  text-shadow: var(--mc-text-shadow);
+}
+
+.mc-text-muted {
+  color: var(--mc-text-muted);
+  text-shadow: var(--mc-text-muted-shadow);
+}
+
+/* Focused widget: vanilla draws a 1px white frame around the widget bounds */
+.mc-focus-ring:focus-visible {
+  outline: 1px solid var(--mc-text);
+  outline-offset: -1px;
+}
+
+/* Vanilla container panel (light gray with dark 1px border and bevel), used for dialogs */
+.mc-panel {
+  background: var(--mc-panel-bg);
+  border: 2px solid var(--mc-panel-border);
+  box-shadow: inset 2px 2px 0 #ffffff66, inset -2px -2px 0 #55555566;
+  color: #404040;
+  text-shadow: none;
+}

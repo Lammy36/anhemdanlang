@@ -1,71 +1,90 @@
 .button {
-  --flat-bg: #2b2b2b;
-  --flat-border: #5c5c5c;
-  --flat-color: #fff;
+  --scale: 1;
+  --txrV: 66px;
+  --flat-color: var(--mc-text, #fff);
 
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 20px;
-  min-width: 0;
+  height: calc(20px * var(--scale));
+  min-width: calc(20px * var(--scale));
   padding: 0 6px;
-  font-family: minecraft, mojangles, monospace;
-  font-size: 10px;
-  line-height: 1;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
+  font-size: var(--mc-font-size, 8px);
+  line-height: var(--mc-line-height, 9px);
   color: var(--flat-color);
-  text-shadow: 1px 1px #000;
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   white-space: nowrap;
-  background: var(--flat-bg);
-  border: 1px solid var(--flat-border);
+  background: none;
+  border: none;
   outline: none;
   cursor: pointer;
 }
 
-.button:not(:disabled):hover,
-.button:focus-visible {
-  --flat-border: #fff;
-  --flat-bg: #383838;
+/* vanilla widget texture (same 200x20 atlas halves as the main Button) */
+.button::before,
+.button::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: calc(20px * var(--scale));
+  background: var(--widgets-gui-atlas), rgb(114, 114, 114);
+  background-size: calc(256px * var(--scale));
+  background-position-y: calc(var(--txrV) * -1 * var(--scale));
+  z-index: -1;
 }
 
-.button:not(:disabled):active {
-  --flat-bg: #222;
+.button::before {
+  left: 50%;
+  background-position-x: calc((-200px * var(--scale)) + 100%);
+}
+
+.button::after {
+  left: 0;
+  width: calc(50% + 1px);
+}
+
+.button:not(:disabled):hover,
+.button:focus-visible {
+  --txrV: 86px;
+  --flat-color: var(--mc-text-hover, #ffffa0);
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--mc-text, #fff);
+  outline-offset: -1px;
 }
 
 .button:disabled {
-  --flat-color: #8a8a8a;
+  --txrV: 46px;
+  --flat-color: var(--mc-text-disabled, #a0a0a0);
+  text-shadow: var(--mc-text-disabled-shadow, 1px 1px #252525);
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .primary {
-  --flat-bg: #3b7a26;
-  --flat-border: #6cc349;
-}
-
-.primary:not(:disabled):hover,
-.primary:focus-visible {
-  --flat-bg: #4a9330;
+  /* vanilla has no colored buttons: same texture, the accent is kept in the text colour */
 }
 
 .danger {
-  --flat-color: #ff8a8a;
+  --flat-color: var(--mc-red, #ff5555);
 }
 
 .small {
-  height: 14px;
+  --scale: 0.8;
   padding: 0 4px;
   gap: 3px;
-  font-size: 8px;
+  font-size: 7px;
 }
 
 .iconOnly {
-  width: 20px;
+  width: calc(20px * var(--scale));
   padding: 0;
-}
-
-.small.iconOnly {
-  width: 14px;
 }
 
 /* the pixel icon font and the game font share one line box, so both centre on the same axis */

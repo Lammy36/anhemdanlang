@@ -9,8 +9,7 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    /* take all available space */
+    /* vanilla Select World: the list sits on the dirt background (no panel) */
     flex: 1;
     margin: 5px;
     overflow: auto;
@@ -21,12 +20,20 @@
     padding-top: 20px;
 }
 
+/* vanilla world entry: 305x36 with a 32x32 icon, white frame when selected */
 .world_root {
-    height: 40px;
-    width: 308px;
+    height: 36px;
+    width: 305px;
+    padding: 1px;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
     border: 1px solid transparent;
     display: flex;
     outline: none;
+    cursor: pointer;
+}
+.world_root:hover {
+    background: rgba(255, 255, 255, 0.08);
 }
 .world_title {
     display: flex;
@@ -34,39 +41,51 @@
     align-items: center;
 }
 .world_title_right {
-    color: #999;
-    font-size: 9px;
+    color: var(--mc-text-muted, #a0a0a0);
+    font-size: 8px;
     display: flex;
     align-items: end;
     gap: 1px;
 }
 .world_info {
-    margin-left: 3px;
+    margin-left: 4px;
     display: flex;
     flex-direction: column;
-    font-size: 11px;
+    font-size: 8px;
+    line-height: 9px;
     white-space: nowrap;
     width: 100%;
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
 }
 .world_info_formatted {
-    font-size: 10px;
+    font-size: var(--mc-font-size, 8px);
     white-space: pre;
 }
 .world_info_description_line {
-    color: #999;
+    color: var(--mc-text-muted, #a0a0a0);
+    font-size: 8px;
     white-space: nowrap;
 }
 .world_image {
-    height: 100%;
-    aspect-ratio: 1;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
 }
 .world_image.image_missing {
     filter: grayscale(1);
 }
 .world_root.world_focused {
+    background: rgba(255, 255, 255, 0.1);
     border-color: white;
 }
 
 .title {
     margin-top: 10px;
+}
+
+.footerRow {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
 }

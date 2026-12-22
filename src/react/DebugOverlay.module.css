@@ -22,16 +22,18 @@
   width: 50%;
 }
 
+/* Vanilla F3: 8px text with a per-line translucent gray background (0x90505050) */
 .debug-left-side p, .debug-right-side p {
   display: block;
-  color: white;
-  font-size: 10px;
+  color: var(--mc-text, white);
+  font-size: var(--mc-font-size, 8px);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   width: fit-content;
   line-height: 9px;
   margin: 0;
   padding: 0;
   padding-bottom: 1px;
-  background: rgba(110, 110, 110, 0.5);
+  background: rgba(80, 80, 80, 0.56);
 }
 
 .debug-right-side p {

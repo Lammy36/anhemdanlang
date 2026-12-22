@@ -11,6 +11,8 @@ import { getCameraMovementMode } from '../cameraMovementMode'
 import { updateMountedBobState, updateMountedMovementState } from '../mountedPlayerState'
 import { buildUseEffectBoundaries, getCrossedUseEffectBoundaries, getUseEffectDescriptor, type UseEffectPhase } from './useItemEffects'
 import { canUseItemAtHunger } from './useHungerGate'
+import { computeAttackStrength, DEFAULT_ATTACK_SPEED } from '../core/attackStrength'
+import { getCursorEntity } from './cursorEntity'
 
 type UseEffectRecord = {
   boundaries: Set<number>
@@ -83,7 +85,8 @@ const updateFovMultiplier = () => {
   let fovModifier = 1
 
   if (playerState.reactive.flying) {
-    fovModifier *= 1.05
+    // vanilla AbstractClientPlayer.getFieldOfViewModifier: flying multiplies the FOV by 1.1
+    fovModifier *= 1.1
   }
 
   const movementSpeedAttr = (
@@ -140,6 +143,8 @@ export class PlayerStateControllerMain {
 
   private timeOffGround = 0
   private lastUpdateTime = performance.now()
+  /** ticks since the last attack (or block break): vanilla attackStrengthTicker */
+  private attackStrengthTicker = 0
 
   // Held item state
   private nextUseSessionId = 0
@@ -217,6 +222,12 @@ export class PlayerStateControllerMain {
     bot.on('death', () => this.resetUseSession())
     bot.on('respawn', () => this.resetUseSession())
     bot.on('kicked', () => this.resetUseSession())
+    this.resetAttackStrength()
+    bot.on('botArmSwingStart', () => {
+      // vanilla resets attack strength on attack (Player.attack) and when starting to break a block
+      this.attackStrengthTicker = 0
+      gameAdditionalState.attackStrength = 0
+    })
 
     const handleDimensionData = (data) => {
       let hasSkyLight = 1
@@ -264,6 +275,7 @@ export class PlayerStateControllerMain {
       this.advanceUse()
       updateSneakingOrFlying()
       this.updateWalkDistAndBob()
+      this.advanceAttackStrength()
     })
     // todo move from gameAdditionalState to reactive directly
     subscribeKey(gameAdditionalState, 'isSneaking', () => {
@@ -318,6 +330,36 @@ export class PlayerStateControllerMain {
     })
     this.timeOffGround = next.timeOffGround
     this.reactive.movementState = next.movementState
+  }
+
+  private resetAttackStrength () {
+    this.attackStrengthTicker = 0
+    gameAdditionalState.attackStrength = 1
+  }
+
+  private getAttackSpeed (): number {
+    const attributes = bot.entity?.attributes as Record<string, { value?: number }> | undefined
+    return attributes?.['generic.attack_speed']?.value
+      ?? attributes?.['minecraft:attack_speed']?.value
+      ?? attributes?.['attack_speed']?.value
+      ?? DEFAULT_ATTACK_SPEED
+  }
+
+  /** Vanilla attack strength: fills from 0 to 1 over the item cooldown, reset on attack / block break. */
+  private advanceAttackStrength () {
+    if (!bot?.entity) return
+    this.attackStrengthTicker = Math.min(this.attackStrengthTicker + 1, 400)
+    const next = computeAttackStrength(this.attackStrengthTicker, this.getAttackSpeed())
+    // at full charge the value stops changing: do not wake the crosshair every tick
+    if (next !== gameAdditionalState.attackStrength) {
+      gameAdditionalState.attackStrength = next
+    }
+    // vanilla draws the full crosshair indicator only while aiming at a living entity
+    const cursorEntity = bot.mouse ? getCursorEntity() : null
+    const lookingAtLiving = cursorEntity?.type === 'player' || cursorEntity?.type === 'mob' || cursorEntity?.type === 'hostile'
+    if (lookingAtLiving !== gameAdditionalState.lookingAtLivingEntity) {
+      gameAdditionalState.lookingAtLivingEntity = lookingAtLiving
+    }
   }
 
   private updateWalkDistAndBob () {

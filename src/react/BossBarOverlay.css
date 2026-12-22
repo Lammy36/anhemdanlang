@@ -21,9 +21,12 @@
   align-items: center;
 }
 .bossbar-title {
-  font-size: 10px;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
+  font-size: var(--mc-font-size, 8px);
+  line-height: var(--mc-line-height, 9px);
   text-align: center;
-  color: #fff;
+  color: var(--mc-text, #fff);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   margin-bottom: -1px;
   white-space: nowrap;
   overflow: hidden;

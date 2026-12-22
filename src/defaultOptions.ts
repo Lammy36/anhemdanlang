@@ -35,7 +35,8 @@ export const defaultOptions = {
   enableMusic: true,
   musicVolume: 25,
   defaultPerspective: 'first_person' as 'first_person' | 'third_person_back' | 'third_person_front',
-  guiScale: 3,
+  /** 0 = Auto (vanilla default): largest integer scale with at least 320×240 GUI pixels; 1..4 = fixed scale (capped by Auto) */
+  guiScale: 0,
   autoRequestCompletions: true,
   touchButtonsSize: 40,
   touchButtonsOpacity: 80,
@@ -50,6 +51,12 @@ export const defaultOptions = {
   debugLogNotFrequentPackets: false,
   unimplementedContainers: false,
   ...RENDERER_DEFAULT_OPTIONS,
+  /** Vanilla look by default: vanilla face shading, no warm grading / sun shadows, 70° FOV (vanilla default), black block outline */
+  vanillaLook: true as boolean,
+  fov: 70 as number,
+  highlightBlockColor: 'classic' as 'auto' | 'blue' | 'classic',
+  colorGrading: 'off' as 'off' | 'warm' | 'cinematic' | 'vivid',
+  sunShadows: 'off' as 'off' | 'normal' | 'soft',
   /** keeping the frame for screenshots (F2) costs GPU work; iPhones and iPads skip it by default (Render > Advanced: Screenshot Buffer) */
   preserveDrawingBuffer: !isIosDevice,
   enabledResourcepack: null as string | null,

@@ -25,6 +25,34 @@
   pointer-events: none;
 }
 
+/* Vanilla crosshair attack indicator (1.20.2+ sprites): 16x4 bar centred 9 GUI px below the crosshair centre
+   (Gui: screenWidth/2 - 8, screenHeight/2 - 7 + 16); the full sprite is 16x16 from the same top-left corner */
+.attack-indicator {
+  position: fixed;
+  top: calc(50% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 4px;
+  background-size: 16px 4px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.attack-indicator-progress {
+  height: 100%;
+  background-size: 16px 4px;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.attack-indicator-full {
+  height: 16px;
+  background-size: 16px 16px;
+}
+
 .crosshair-indicator-pending {
   opacity: 0.55;
 }

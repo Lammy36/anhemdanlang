@@ -4,6 +4,7 @@ interface CssExports {
   content: string;
   contentLoading: string;
   content_loading: string;
+  footerRow: string;
   imageMissing: string;
   image_missing: string;
   root: string;

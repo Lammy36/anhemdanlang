@@ -26,7 +26,7 @@
     <script async>
       const loadingDiv = /* html */ `
       <div class="initial-loader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10001; transition: opacity 0.3s ease-in-out; opacity: 1;">
-        <div class="initial-loader-background" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; z-index: -1; background-image: url('./loading-bg.jpg');"></div>
+        <div class="initial-loader-background" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></div>
         <div class="initial-loader-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1;">
           <div class="initial-loader-loading-title">Loading...</div>
           <div class="initial-loader-loading-subtitle">A true Minecraft client in your browser!</div>
@@ -147,29 +147,33 @@
         background: black;
       }
       .initial-loader {
-        --font-size: 20px;
+        --font-size: 16px;
         overflow: hidden;
       }
+      /* vanilla dirt background: 16px options_background.png tiled at 32px, tinted to 25% brightness */
       .initial-loader-background {
-        filter: brightness(0.5) blur(6px);
-        transform: scale(1.04);
+        background-color: #000;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0UlEQVR42nWSsQ1CMQxEvQ4rINFR0SOBxAgpaRgA/Q3YhelAF+mi9+/nF1YS2zn7zq7v+/H7tEu31/XYbea7nw6ruM/SRYlM0HtZluEzIO+KycporsI3qzGHeSW01tpwsJukkl0MAAcV0GdyJ6AKpa/cVlZyq9SG9yFicpR4TKDipOmzMjnH525m/g6QTp5uOT8zNt2D5J68SaVyPORsYPtJxVrVjBcraHSkwDH3TUxnguyZu1pRkD1v541wpjHb0MokKkz+WWgDkDtgkfbm7wJ/9oUoq3qXqFkAAAAASUVORK5CYII=');
+        background-size: 32px 32px;
+        background-repeat: repeat;
+        image-rendering: pixelated;
       }
       .initial-loader-loading-title {
-        color: white;
+        color: #ffffff;
         font-family: mojangles, monospace;
         font-weight: 500;
         font-size: calc(var(--font-size) * 1.2);
         text-align: center;
-        text-shadow: 2px 2px #000000;
+        text-shadow: 2px 2px #3f3f3f;
       }
       .initial-loader-loading-subtitle {
-        color: rgb(176, 176, 176);
+        color: #a0a0a0;
         font-family: mojangles, monospace;
         font-weight: 500;
         font-size: var(--font-size);
         margin-top: 8px;
         text-align: center;
-        text-shadow: 2px 2px #000000;
+        text-shadow: 2px 2px #252525;
       }
       .initial-loader-error-title {
         color: #ff6b6b;
@@ -212,12 +216,12 @@
       }
       @media screen and (min-width: 550px) {
         .initial-loader {
-          --font-size: 30px;
+          --font-size: 24px;
         }
       }
       @media screen and (min-width: 950px) {
         .initial-loader {
-          --font-size: 50px;
+          --font-size: 32px;
         }
       }
     </style>

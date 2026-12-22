@@ -73,10 +73,10 @@ export default () => {
           Auto-select picks the fastest working proxy from this list when connecting
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 150, overflowY: 'auto' }}>
-          {proxies.length === 0 && <div style={{ color: 'gray', fontSize: 10, textAlign: 'center', padding: 12 }}>No proxies added</div>}
+          {proxies.length === 0 && <div style={{ color: 'var(--mc-text-muted, #a0a0a0)', fontSize: 'var(--mc-font-size, 8px)', textAlign: 'center', padding: 12 }}>No proxies added</div>}
           {proxies.map((proxy, index) => (
             <div key={proxy} style={{ display: 'flex', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', border: '1px solid #444', padding: '2px 4px 2px 6px', minHeight: 24 }}>
-              <span style={{ flex: 1, fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={proxy}>{proxy}</span>
+              <span style={{ flex: 1, fontSize: 'var(--mc-font-size, 8px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={proxy}>{proxy}</span>
               <ProxyPingIndicator proxy={proxy} />
               <Button
                 icon={pixelartIcons.edit}

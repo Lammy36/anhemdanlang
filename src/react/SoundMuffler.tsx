@@ -38,7 +38,7 @@ export default () => {
 
   if (!isModalActive) return null
 
-  return <Screen title='Sound Muffler' backdrop>
+  return <Screen title='Sound Muffler' backdrop='dirt'>
     <div style={{ display: 'flex', gap: 5, flexDirection: 'column' }}>
       <Button onClick={() => setI(i => i + 1)}>Refresh</Button>
       <Button onClick={() => setShowMuted(s => !s)}>Show Muted: {showMuted ? 'ON' : 'OFF'}</Button>

@@ -2,21 +2,24 @@
 
 .title,
 .screen-title {
-    font-size: 10px;
-    color: white;
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: var(--mc-font-size, 8px);
+    line-height: var(--mc-line-height, 9px);
+    color: var(--mc-text, white);
     text-align: center;
-    text-shadow: 1px 1px #222;
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
 }
 
 .screen-title {
     margin-bottom: 10px;
 }
 
+/* Vanilla Screen.renderTransparentBackground: vertical gradient #101010 from 75% to 81% alpha */
 .backdrop {
     position: fixed;
     inset: 0;
     height: 100dvh;
-    background: rgba(0, 0, 0, 0.75);
+    background: linear-gradient(#101010c0, #101010d0);
     z-index: 12;
 }
 
@@ -64,8 +67,7 @@ body.rotated .fullscreen {
 
 .scaled-content-container .dirt-bg {
     image-rendering: pixelated;
-    background-size: calc(32px * var(--scale));
-    transform: none;
+    background-size: calc(32px * var(--scale)) calc(32px * var(--scale));
 }
 
 @media screen and (max-height: 426px) {

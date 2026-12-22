@@ -115,20 +115,20 @@ const SettingReloadModal = () => {
 
   return <Screen
     title={params.settingLabel}
-    backdrop
+    backdrop='dirt'
   >
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', maxWidth: 280 }}>
-      <div style={{ fontSize: 10, color: '#ccc', textAlign: 'center' }}>
+      <div style={{ fontSize: 'var(--mc-font-size, 8px)', color: 'var(--mc-text, #fff)', textAlign: 'center' }}>
         {translate('This setting requires a reload to take effect')}
       </div>
       {params.tooltip && (
-        <div style={{ fontSize: 9, color: '#999', textAlign: 'center' }}>
+        <div style={{ fontSize: 'var(--mc-font-size, 8px)', color: 'var(--mc-text-muted, #a0a0a0)', textAlign: 'center' }}>
           {params.tooltip}
         </div>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }}>
-        <div style={{ fontSize: 10, color: '#ddd' }}>{translate('Select value')}</div>
+        <div style={{ fontSize: 'var(--mc-font-size, 8px)', color: 'var(--mc-text, #fff)' }}>{translate('Select value')}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, justifyContent: 'center' }}>
           {valueChoices.map((choice, index) => (
             <Button
@@ -148,7 +148,7 @@ const SettingReloadModal = () => {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
-        <div style={{ fontSize: 10, color: '#ddd' }}>{translate('Apply with')}</div>
+        <div style={{ fontSize: 'var(--mc-font-size, 8px)', color: 'var(--mc-text, #fff)' }}>{translate('Apply with')}</div>
         {showChunksReload && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, cursor: 'pointer' }}>
             <input

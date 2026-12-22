@@ -154,7 +154,7 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
     })
   }, [])
 
-  return <Screen title="Create world" backdrop="dirt">
+  return <Screen title="Create New World" backdrop="dirt">
     <form
       style={{ display: 'flex' }} onSubmit={(e) => {
         e.preventDefault()
@@ -247,13 +247,11 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
       >Cancel
       </Button>
       <Button disabled={!title} onClick={createClick}>
-        <b>
-          Create
-        </b>
+        Create New World
       </Button>
     </div>
-    <div className='muted' style={{ fontSize: 9 }}>Note: save important worlds in folders on your hard drive!</div>
-    <div className='muted' style={{ fontSize: 9 }}>{quota}</div>
+    <div className='muted' style={{ fontSize: 8 }}>Note: save important worlds in folders on your hard drive!</div>
+    <div className='muted' style={{ fontSize: 8 }}>{quota}</div>
   </Screen>
 }
 

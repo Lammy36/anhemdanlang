@@ -3,11 +3,13 @@
 interface CssExports {
   'bottom-info': string;
   bottomInfo: string;
+  'bottom-right': string;
+  bottomRight: string;
   edition: string;
   'game-title': string;
   gameTitle: string;
-  'maps-provider': string;
-  mapsProvider: string;
+  'icon-row': string;
+  iconRow: string;
   menu: string;
   'menu-row': string;
   menuRow: string;
@@ -16,11 +18,14 @@ interface CssExports {
   'product-description': string;
   'product-link': string;
   productDescription: string;
+  productInfo: string;
   productLink: string;
   raft: string;
   root: string;
   splash: string;
   splashAnim: string;
+  'version-text': string;
+  versionText: string;
 }
 declare const cssExports: CssExports;
 export default cssExports;

@@ -1,3 +1,4 @@
+@import url(./react/mcTheme.css);
 @import url(./screens.css);
 @import url('pixelarticons/fonts/pixelart-icons-font.css');
 
@@ -108,7 +109,7 @@ body {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
-  font-family: minecraft, mojangles, monospace;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
   z-index: -5;
   touch-action: none;
 }
@@ -119,9 +120,9 @@ body {
 }
 
 .text {
-  color: white;
-  font-size: 10px;
-  text-shadow: 1px 1px #222;
+  color: var(--mc-text, white);
+  font-size: var(--mc-font-size, 8px);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
 }
 
 #VRButton {
@@ -132,18 +133,18 @@ body {
   z-index: unset !important;
 }
 
+/* Vanilla Screen.renderDirtBackground: the 16px dirt texture tiled at 32 GUI px, tinted to 25% brightness
+   (the black overlay at 75% multiplies the texture by 0.25). */
 .dirt-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  background: url('mc-assets/dist/other-textures/latest/gui/options_background.png'), rgba(0, 0, 0, 0.7);
-  background-size: 16px;
+  inset: 0;
+  background-color: #000;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('mc-assets/dist/other-textures/latest/gui/options_background.png');
+  background-size: var(--mc-dirt-tile, 32px) var(--mc-dirt-tile, 32px);
   background-repeat: repeat;
+  image-rendering: pixelated;
   width: 100%;
   height: 100%;
-  transform-origin: top left;
-  transform: scale(2);
-  background-blend-mode: overlay;
 }
 
 /* todo move from here */
@@ -237,7 +238,7 @@ body::xr-overlay #viewer-canvas {
 }
 
 .muted {
-  color: #999;
+  color: var(--mc-text-muted, #a0a0a0);
 }
 
 .text-select {

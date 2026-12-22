@@ -11,6 +11,7 @@ import PixelartIcon from './PixelartIcon'
 import styles from './selectOption.module.css'
 import MessageFormattedString from './MessageFormattedString'
 import { InputWithLabel } from './Input'
+import { ScreenDirtBg } from './Screen'
 
 const state = proxy({
   title: '',
@@ -182,7 +183,7 @@ const OptionsPanel = ({ title, options, descriptions, current, showCancel, minec
   const cancelLabel = options.length === 0 && !hasInputs ? 'OK' : 'Cancel'
 
   return <>
-    <div className='backdrop' />
+    <ScreenDirtBg />
     <div className={`fullscreen ${styles.root} settings-screen select-option-screen`}>
       <div className={styles.panel} role='dialog' aria-modal aria-labelledby='select-option-title'>
         <div className={`${styles.title} ${title.length > 70 ? styles.titleLong : ''}`} id='select-option-title'>{translate(title)}</div>

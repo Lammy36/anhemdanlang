@@ -461,7 +461,7 @@ export default () => {
   }
 
   return (
-    <Screen title="All Settings" backdrop titleMarginTop={5}>
+    <Screen title="All Settings" backdrop='dirt' titleMarginTop={5}>
       <div style={{
         display: 'flex',
         flexDirection: 'column',

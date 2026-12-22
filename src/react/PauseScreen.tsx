@@ -234,7 +234,7 @@ export default () => {
 
   if (!isModalActive) return null
 
-  return <Screen title='Game Menu'>
+  return <Screen title='Game Menu' backdrop>
     <div style={{ position: 'fixed', top: '5px', left: 'calc(env(safe-area-inset-left) + 5px)', display: 'flex', flexDirection: 'column', gap: '5px' }}>
       {/* the only action is saving a local world to browser memory: nothing to show on a server or an in-memory save */}
       {!fsStateSnap.inMemorySave && singleplayer && (
@@ -279,13 +279,17 @@ export default () => {
       </div>
     )}
     <div className={styles.pause_container}>
-      <Button className="button" style={{ width: '204px' }} onClick={onReturnPress}>Back to Game</Button>
+      <Button className="button" style={{ width: '200px' }} onClick={onReturnPress}>Back to Game</Button>
+      <Button className="button" style={{ width: '200px' }} onClick={() => openOptionsMenu('main')}>Options...</Button>
+      {/* Vanilla pause menu puts Save and Quit to Title / Disconnect right below Options...; client extras follow */}
+      {!lockConnect && <Button className="button" style={{ width: '200px' }} onClick={disconnect}>
+        {fsState.inMemorySave && !fsState.syncFs && !fsState.isReadonly ? 'Save and Quit to Title' : 'Disconnect'}
+      </Button>}
       <PauseLinkButtons />
-      <Button className="button" style={{ width: '204px' }} onClick={() => openOptionsMenu('main')}>Options...</Button>
       {serverSupportsVoice && (
         <Button
           className="button"
-          style={{ width: '204px' }}
+          style={{ width: '200px' }}
           disabled={voiceJoining}
           onClick={() => (voiceActive ? leaveVoiceChat() : joinVoiceChat())}
         >
@@ -360,11 +364,6 @@ export default () => {
           )}
         </div>
       )}
-      {!lockConnect && <>
-        <Button className="button" style={{ width: '204px' }} onClick={disconnect}>
-          {fsState.inMemorySave && !fsState.syncFs && !fsState.isReadonly ? 'Save & Quit' : 'Disconnect & Reset'}
-        </Button>
-      </>}
     </div>
     <LoadingTimer />
   </Screen>

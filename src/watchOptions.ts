@@ -5,7 +5,8 @@ import { isMobile } from 'minecraft-renderer/src/lib/simpleUtils'
 import {
   applyRendererEnableLighting,
   applyRendererWorldViewOptions,
-  subscribeRendererOptions
+  subscribeRendererOptions,
+  type RendererStorageOptions
 } from 'minecraft-renderer/src/graphicsBackend/rendererOptionsSync'
 import { WorldView } from 'minecraft-renderer/src/worldView/worldView'
 import { options, watchValue } from './optionsStorage'
@@ -32,7 +33,9 @@ window.matchMedia('(pointer: coarse)').addEventListener('change', (e) => {
 
 /** happens once */
 export const watchOptionsAfterViewerInit = () => {
-  subscribeRendererOptions(appViewer, options, {
+  // `RendererStorageOptions` keeps the literal types of the renderer defaults (`as const`), so a vanilla default
+  // like fov 70 would not typecheck without widening it back here
+  subscribeRendererOptions(appViewer, options as unknown as RendererStorageOptions, {
     isSafari,
     isCypress: isCypress(),
     onRegisterFocusHandlers ({ onFocus, onBlur }) {

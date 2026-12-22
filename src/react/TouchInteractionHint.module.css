@@ -20,5 +20,5 @@
 
 .hint_text {
   color: white;
-  font-size: 10px;
+  font-size: var(--mc-font-size, 8px);
 }

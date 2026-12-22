@@ -22,7 +22,7 @@
   color: #fff;
   text-shadow: 2px 2px #222;
   text-align: center;
-  font-family: minecraft, mojangles, monospace;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
 }
 
 .title {

@@ -25,14 +25,20 @@ const ItemName = ({ itemKey }: { itemKey: string }) => {
   const [show, setShow] = useState(false)
   const [itemName, setItemName] = useState<Record<string, any> | string>('')
 
-  const duration = 0.3
+  /** vanilla: the name holds for 40 ticks (2 s), then fades out over 10 ticks (0.5 s) */
+  const fadeOutDuration = 0.5
+  // vanilla renderSelectedItemName: 50 GUI px above the bottom edge (49 in creative), above the hotbar
+  const bottomOffset = bot?.game.gameMode === 'creative' ? 21 : 22
 
   const defaultStyle: React.CSSProperties = {
     position: 'fixed',
-    bottom: `calc(env(safe-area-inset-bottom) + ${bot ? bot.game.gameMode === 'creative' ? '40px' : '50px' : '50px'})`,
+    bottom: `calc(var(--safe-area-inset-bottom) + ${bottomOffset}px)`,
     left: 0,
     right: 0,
-    fontSize: 10,
+    fontFamily: 'var(--mc-font, mojangles, minecraft, monospace)',
+    fontSize: 'var(--mc-font-size, 8px)',
+    lineHeight: 'var(--mc-line-height, 9px)',
+    textShadow: 'var(--mc-text-shadow, 1px 1px #3f3f3f)',
     textAlign: 'center',
     pointerEvents: 'none',
   }
@@ -52,7 +58,7 @@ const ItemName = ({ itemKey }: { itemKey: string }) => {
     setShow(true)
     const id = setTimeout(() => {
       setShow(false)
-    }, 1500)
+    }, 2000)
     return () => {
       setShow(false)
       clearTimeout(id)
@@ -64,10 +70,10 @@ const ItemName = ({ itemKey }: { itemKey: string }) => {
       {show && (
         <SharedHudVars>
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration }}
+            transition={{ duration: fadeOutDuration }}
             style={defaultStyle}
             className='item-display-name'
           >

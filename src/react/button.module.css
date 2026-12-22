@@ -5,10 +5,11 @@
   width: 200px;
   min-height: calc(20px * var(--scale));
   max-height: calc(20px * var(--scale));
-  font-family: minecraft, mojangles, monospace;
-  font-size: 10px;
-  color: white;
-  text-shadow: 1px 1px #222;
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
+  font-size: var(--mc-font-size, 8px);
+  line-height: var(--mc-line-height, 9px);
+  color: var(--mc-text, white);
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   border: none;
   z-index: 1;
   outline: none;
@@ -22,6 +23,7 @@
   .button:hover,
   .button:focus-visible {
     --txrV: 86px;
+    color: var(--mc-text-hover, #ffffa0);
   }
 }
 
@@ -29,13 +31,20 @@
 @media (hover: none) {
   .button:active {
     --txrV: 86px;
+    color: var(--mc-text-hover, #ffffa0);
   }
+}
+
+/* vanilla draws a 1px white frame around the focused widget */
+.button:focus-visible {
+  outline: 1px solid var(--mc-text, #fff);
+  outline-offset: -1px;
 }
 
 .button:disabled {
   --txrV: 46px;
-  color: #A0A0A0;
-  text-shadow: 1px 1px #111;
+  color: var(--mc-text-disabled, #A0A0A0);
+  text-shadow: var(--mc-text-disabled-shadow, 1px 1px #252525);
 }
 
 .button::before,

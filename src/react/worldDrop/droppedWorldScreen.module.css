@@ -51,7 +51,7 @@
   font-size: 12px;
   line-height: 14px;
   color: #fff;
-  text-shadow: 1px 1px #222;
+  text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

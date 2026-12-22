@@ -9,6 +9,7 @@ import { openFilePicker, copyFilesAsync, mkdirRecursive, removeFileRecursiveAsyn
 import { pickWorldDirectory } from '../worldDrop/droppedWorld'
 
 import { hadModsActivated } from '../clientMods'
+import { startMenuMusic } from '../sounds/menuMusic'
 import MainMenu from './MainMenu'
 import { withInjectableUi } from './extendableSystem'
 import { knownNoLocalWorlds } from './SingleplayerProvider'
@@ -86,6 +87,11 @@ const MainMenuRenderAppBase = () => {
   useEffect(() => {
     if (noDisplay && fsReady) disableAnimation = true
   }, [noDisplay])
+
+  // vanilla title-screen music (music.menu): loaded lazily in the background, stopped when a world is joined
+  useEffect(() => {
+    startMenuMusic()
+  }, [])
 
   const [versionStatus, setVersionStatus] = useState('')
   const [versionTitle, setVersionTitle] = useState('')

@@ -9,8 +9,8 @@ export default () => {
   const usingTouch = useUsingTouch()
   if (!isModalActive) return null
 
-  return <Screen title="Voice Chat" backdrop>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 320, fontSize: 10, textAlign: 'center' }}>
+  return <Screen title="Voice Chat" backdrop='dirt'>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 320, fontSize: 'var(--mc-font-size, 8px)', textAlign: 'center' }}>
       <div>This server offers proximity voice chat. You will hear nearby players, and they will hear you.</div>
       <div style={{ color: '#ffcc00' }}>
         Voice chat is not moderated. You may hear anything other players say.

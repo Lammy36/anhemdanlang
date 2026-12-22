@@ -23,7 +23,9 @@ interface CssExports {
   danger: string;
   deviceTier: string;
   deviceTierLow: string;
+  doneButton: string;
   empty: string;
+  footer: string;
   header: string;
   headerButton: string;
   info: string;

@@ -24,6 +24,7 @@ import {
 import { optionsMeta } from '../../defaultOptions'
 import PixelartIcon from '../PixelartIcon'
 import FlatButton from '../ui/FlatButton'
+import { ScreenDirtBg } from '../Screen'
 import { withInjectableUi } from '../extendableSystem'
 import { ActionRow, getItemDescription, getItemText, isOptionChanged, KeyRow, OptionRow, SectionHeader, SettingInfo, SettingInfoContext, SettingsView, SettingsViewContext } from './SettingsControls'
 import styles from './settings.module.css'
@@ -250,7 +251,7 @@ const SettingsScreenBase = ({ group = 'main', onClose, active = true }: Props) =
   }
 
   return <SettingsViewContext.Provider value={openView}><SettingInfoContext.Provider value={setInfo}>
-    <div className='backdrop' style={active ? undefined : { visibility: 'hidden' }} />
+    {active && <ScreenDirtBg />}
     <div className={`fullscreen ${styles.root} settings-screen`} style={active ? undefined : { visibility: 'hidden' }}>
       <div className={styles.panel}>
         <div className={styles.header}>
@@ -262,7 +263,7 @@ const SettingsScreenBase = ({ group = 'main', onClose, active = true }: Props) =
           />
           {/* in a game: close the settings and everything under them (pause menu) to get back to playing */}
           {gameLoaded && <FlatButton className={`${styles.headerButton} ${styles.closeAll}`} icon='close' title={translate('Close all and return to the game')} onClick={() => hideAllModals()} />}
-          <span className={styles.title}>{translate('Settings')}</span>
+          <span className={styles.title}>{translate('Options')}</span>
           <FlatButton
             className={`${styles.changedButton} ${view === 'changed' && !searchResults ? styles.changedButtonActive : ''}`}
             icon='edit'
@@ -311,6 +312,9 @@ const SettingsScreenBase = ({ group = 'main', onClose, active = true }: Props) =
                 : <span className={styles.infoHint}>{translate(isMobile() ? 'Tap a setting to see what it does.' : 'Point at a setting to see what it does. Type to search.')}</span>}
             </div>
           </div>
+        </div>
+        <div className={styles.footer}>
+          <FlatButton label='Done' className={styles.doneButton} onClick={onClose} />
         </div>
       </div>
     </div>

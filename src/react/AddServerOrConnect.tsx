@@ -4,6 +4,7 @@ import { fetchServerStatus, isServerValid } from '../api/mcStatusApi'
 import { parseServerAddress } from '../parseServerAddress'
 import FlatButton from './ui/FlatButton'
 import PixelartIcon from './PixelartIcon'
+import { ScreenDirtBg } from './Screen'
 import { withInjectableUi } from './extendableSystem'
 import styles from './serversList.module.css'
 
@@ -142,7 +143,7 @@ const AddServerOrConnectBase = ({ onBack, onConfirm, title = 'Add a Server', ini
   })
 
   return <div className={`fullscreen ${styles.root} add-server-screen`}>
-    <div className='backdrop' />
+    <ScreenDirtBg />
     <form
       className={`${styles.panel} ${styles.formPanel}`}
       onSubmit={(e) => {

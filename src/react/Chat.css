@@ -175,12 +175,12 @@ body.rotated .chat-messages-wrapper.display-mobile.chat-opened {
 
 .chat,
 .chat-input {
-  color: white;
-  font-size: 10px;
+  color: var(--mc-text, white);
+  font-size: var(--mc-font-size, 8px);
   margin: 0px;
-  line-height: 100%;
-  text-shadow: 1px 1px 0px #3f3f3f;
-  font-family: mojangles, minecraft, monospace;
+  line-height: var(--mc-line-height, 9px);
+  text-shadow: var(--mc-text-shadow, 1px 1px 0px #3f3f3f);
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
   max-height: var(--chatHeight);
 }
 

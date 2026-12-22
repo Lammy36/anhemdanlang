@@ -1,13 +1,14 @@
+/* Vanilla DeathScreen.render: vertical gradient #500000 (38%) -> #800000 (63%) */
 .deathScreen-container {
     position: fixed;
     inset: 0;
-    background: rgba(255, 0, 0, 0.5);
+    background: linear-gradient(#50000060, #800000a0);
     z-index: 10;
 }
 
 .deathScreen {
     position: fixed;
-    top: 20%;
+    top: 15%;
     left: 0;
     right: 0;
     display: flex;
@@ -15,19 +16,29 @@
     align-items: center;
 }
 
+/* "You Died!" is drawn at 2x scale (16 GUI px) with a 2px shadow */
 .deathScreen-title {
-    color: white;
-    margin-bottom: 10px;
+    color: var(--mc-text, white);
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 18px;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    margin-bottom: 12px;
 }
 
 .deathScreen-reason {
-    color: white;
-    margin-bottom: 20px;
+    color: var(--mc-text, white);
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: var(--mc-font-size, 8px);
+    line-height: var(--mc-line-height, 9px);
     font-weight: normal;
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
+    margin-bottom: 24px;
 }
 
 .deathScreen-buttons-grouped {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
 }

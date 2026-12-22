@@ -49,8 +49,8 @@ export const showAutoFillLoginModal = async (params: {
 }
 
 const inputStyle: React.CSSProperties = {
-  fontFamily: 'minecraft, mojangles, monospace',
-  fontSize: 10,
+  fontFamily: 'var(--mc-font, mojangles, minecraft, monospace)',
+  fontSize: 'var(--mc-font-size, 8px)',
   color: 'white',
   background: 'rgba(0, 0, 0, 0.5)',
   border: '1px solid #A0A0A0',
@@ -253,7 +253,7 @@ const mountIframeAuthForm = (
   }).join('\n        ')
 
   const { button: btn, caption } = layout
-  const captionStyleInline = `position:absolute;top:${caption.top}px;left:${caption.left}px;width:${caption.width}px;height:${caption.height}px;box-sizing:border-box;margin:0;font-family:minecraft,mojangles,monospace;font-size:7px;color:#A0A0A0;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:7px;`
+  const captionStyleInline = `position:absolute;top:${caption.top}px;left:${caption.left}px;width:${caption.width}px;height:${caption.height}px;box-sizing:border-box;margin:0;font-family:mojangles,minecraft,monospace;font-size:7px;color:#A0A0A0;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:7px;`
   const rootBg = isSafari ? '#000' : 'transparent'
   const rootBgImportant = isSafari ? '#000' : 'none'
   const postMessageType = IFRAME_SUBMIT_MSG[mode]
@@ -284,7 +284,7 @@ const mountIframeAuthForm = (
           margin: 0;
           outline: none;
           color: white;
-          font-family: minecraft, mojangles, monospace;
+          font-family: var(--mc-font, mojangles, minecraft, monospace);
           font-size: ${INPUT_FONT_SIZE}px;
           padding: ${INPUT_PAD_V}px ${INPUT_PAD_H}px;
           border: ${INPUT_BORDER};
@@ -300,7 +300,7 @@ const mountIframeAuthForm = (
           box-sizing: border-box;
           margin: 0;
           cursor: pointer;
-          font-family: minecraft, mojangles, monospace;
+          font-family: var(--mc-font, mojangles, minecraft, monospace);
           font-size: ${INPUT_FONT_SIZE}px;
           color: white;
           background: rgba(0, 0, 0, 0.82);
@@ -317,7 +317,7 @@ const mountIframeAuthForm = (
           left: 0;
           width: ${layout.iframeWidth}px;
           margin: 0;
-          font-family: minecraft, mojangles, monospace;
+          font-family: var(--mc-font, mojangles, minecraft, monospace);
           font-size: 9px;
           color: #FF5555;
           text-align: center;
@@ -597,7 +597,7 @@ export default () => {
   }
 
   const renderIframeAuthShell = (iframeMode: IframeAuthMode) => (
-    <Screen title={title} backdrop>
+    <Screen title={title} backdrop='dirt'>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 9, alignItems: 'center' }}>
         <div
           ref={overlayRootRef}
@@ -686,7 +686,7 @@ export default () => {
   )
 
   if (mode === 'login') {
-    return <Screen title={title} backdrop>
+    return <Screen title={title} backdrop='dirt'>
       <form
         onSubmit={handleSubmit}
         style={{ display: 'flex', flexDirection: 'column', gap: 9, alignItems: 'center' }}
@@ -730,7 +730,7 @@ export default () => {
     const firstSubmitLabel = mode === 'register' ? 'Register' : 'Change'
     const submitLabel = awaitingBrowserSave ? 'Save to browser' : firstSubmitLabel
     const secondaryLabel = awaitingBrowserSave ? 'Skip save' : 'Cancel'
-    return <Screen title={title} backdrop>
+    return <Screen title={title} backdrop='dirt'>
       <form
         action={FORM_ACTION}
         method="post"
@@ -819,7 +819,7 @@ export default () => {
     </Screen>
   }
 
-  return <Screen title={title} backdrop>
+  return <Screen title={title} backdrop='dirt'>
     <form
       action={FORM_ACTION}
       onSubmit={handleSubmit}

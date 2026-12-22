@@ -29,7 +29,7 @@ function PauseLinkButtonsInner () {
   return (
     <>
       {pauseLinksConfig.map((row, i) => {
-        const style = { width: (204 / row.length - (row.length > 1 ? 4 : 0)) + 'px' }
+        const style = { flex: 1, minWidth: 0 }
         return (
           <div key={i} className={styles.row}>
             {row.map((button, k) => renderButton(button, style, k))}

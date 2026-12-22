@@ -38,13 +38,13 @@ const PlayerRow = ({ identity, username, compact }: { identity: string, username
   </>
 
   if (compact) {
-    return <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 10 }}>
+    return <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--mc-font-size, 8px)' }}>
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{controls}</div>
     </div>
   }
 
-  return <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10 }}>
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--mc-font-size, 8px)' }}>
     <span style={{ width: 90, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{username}</span>
     {controls}
   </div>
@@ -67,8 +67,8 @@ export default () => {
 
   if (!isModalActive) return null
 
-  return <Screen title="Voice Chat" backdrop>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: compact ? 220 : 300, fontSize: 10 }}>
+  return <Screen title="Voice Chat" backdrop='dirt'>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: compact ? 220 : 300, fontSize: 'var(--mc-font-size, 8px)' }}>
       {isErrored && (
         <div style={{ color: '#ff5555', textAlign: 'center' }}>Voice chat failed to connect. Check the notification for details.</div>
       )}
@@ -99,7 +99,7 @@ export default () => {
           <span style={compact ? undefined : { width: 60 }}>Microphone</span>
           <select
             value={voiceInputDeviceId}
-            style={{ flex: 1, fontSize: 10, minWidth: 0 }}
+            style={{ flex: 1, fontSize: 'var(--mc-font-size, 8px)', minWidth: 0 }}
             onChange={e => {
               void setInputDevice(e.target.value)
             }}

@@ -1,4 +1,5 @@
 
+/* Vanilla tab list: translucent dark panel, 8px Mojangles, 10x8 ping bars on the right */
 .playerlist-container {
   position: absolute;
   background-color: rgba(0, 0, 0, 0.3);
@@ -16,60 +17,33 @@
 }
 
 .playerlist-header, .playerlist-footer {
-  font-size: 0.5rem
+  font-size: var(--mc-font-size, 8px);
 }
 
 .playerlist-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   overflow: hidden;
-  color: white;
-  font-size: 10px;
+  color: var(--mc-text, white);
+  font-size: var(--mc-font-size, 8px);
+  line-height: var(--mc-line-height, 9px);
   margin: 0px;
-  line-height: calc(100% - 1px);
-  text-shadow: 1px 1px 0px #3f3f3f;
-  font-family: mojangles, minecraft, monospace;
-  background: rgba(255, 255, 255, 0.1);
+  text-shadow: var(--mc-text-shadow, 1px 1px 0px #3f3f3f);
+  font-family: var(--mc-font, mojangles, minecraft, monospace);
   width: 100%;
 }
 
 .active-player {
-  color: rgb(42, 204, 237);
-  text-shadow: 1px 1px 0px rgb(4, 44, 67);
+  color: var(--mc-text, white);
 }
 
 .playerlist-ping {
-  text-align: right;
-  float: right;
-  padding-left: 10px;
-}
-
-.playerlist-ping-value {
-  color: rgb(114, 255, 114);
-  text-shadow: 1px 1px 0px rgb(28, 105, 28);
-  float: left;
-  margin: 0;
-  margin-right: 1px;
-}
-
-.playerlist-ping-value.ping-ok {
-  color: rgb(255, 255, 85);
-  text-shadow: 1px 1px 0px rgb(63, 63, 21);
-}
-
-.playerlist-ping-value.ping-slow {
-  color: rgb(255, 170, 0);
-  text-shadow: 1px 1px 0px rgb(63, 42, 0);
-}
-
-.playerlist-ping-value.ping-bad {
-  color: rgb(255, 85, 85);
-  text-shadow: 1px 1px 0px rgb(63, 21, 21);
-}
-
-.playerlist-ping-label {
-  text-shadow: 1px 1px 0px #3f3f3f;
-  color: white;
-  float: right;
-  margin: 0px;
+  width: 10px;
+  height: 8px;
+  margin-left: 4px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
 }
 
 .player-lists {

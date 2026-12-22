@@ -18,8 +18,8 @@ const EVENTS = [
   /^block\.(grass|stone|wood|gravel|sand|wool|snow)\.(step|place|break)$/,
   /^ui\.button\.click$/,
 ]
-/** music is big: only these tracks are kept in music.game */
-const MUSIC_FILES = new Set(['music/game/wet_hands'])
+/** music is big: only these tracks are kept in music.game and music.menu (one in-game, one title screen) */
+const MUSIC_FILES = new Set(['music/game/wet_hands', 'music/menu/beginning_2'])
 
 const SFX_ARGS = ['-ac', '1', '-ar', '22050', '-b:a', '32k']
 const MUSIC_ARGS = ['-ac', '1', '-ar', '32000', '-b:a', '48k']
@@ -99,7 +99,7 @@ export const buildEmbeddedSounds = async ({ minVersion = process.env.MIN_MC_VERS
     const subset = {}
     for (const [key, packed] of Object.entries(sounds)) {
       const name = key.split(';')[1]
-      const isMusic = name === 'music.game'
+      const isMusic = name === 'music.game' || name === 'music.menu'
       if (!isMusic && !EVENTS.some(re => re.test(name))) continue
       const variants = packed.split(',').filter(v => !isMusic || MUSIC_FILES.has(v.split(';')[1]))
       if (!variants.length) continue

@@ -213,7 +213,7 @@ const SliderBase: React.FC<Props> = ({
           style={{
             ...floatingStyles,
             background: 'rgba(0, 0, 0, 0.8)',
-            fontSize: 10,
+            fontSize: 'var(--mc-font-size, 8px)',
             pointerEvents: 'none',
             userSelect: 'none',
             padding: '4px 8px',
