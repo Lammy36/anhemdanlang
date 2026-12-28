@@ -14,7 +14,8 @@ import { withInjectableUi } from './extendableSystem'
 import { defaultWorldName, previewJavaSeed } from './worldCreation'
 
 // const worldTypes = ['default', 'flat', 'largeBiomes', 'amplified', 'customized', 'buffet', 'debug_all_block_states']
-const worldTypes = ['default', 'flat', 'empty', 'nether', 'all_the_blocks']
+const worldTypes = ['default', 'classic', 'flat', 'empty', 'nether', 'all_the_blocks']
+const worldTypeLabels: Record<string, string> = { classic: 'classic (no big caves)' }
 const gameModes = ['survival', 'creative'/* , 'adventure', 'spectator' */]
 const difficulties = ['peaceful', 'easy', 'normal', 'hard']
 
@@ -183,7 +184,7 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
         const index = worldTypes.indexOf(type)
         creatingWorldState.type = worldTypes[index === worldTypes.length - 1 ? 0 : index + 1]
       }}
-      >World Type: {type}
+      >World Type: {worldTypeLabels[type] ?? type}
       </Button>
       {/* <Button onClick={() => customizeClick()} disabled>
         Customize
