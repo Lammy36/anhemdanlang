@@ -36,7 +36,7 @@ export const saveServer = async (autoSave = true) => {
 export const disconnect = async () => {
   if (localServer) {
     await saveServer()
-    void localServer.quit() // todo investigate we should await
+    await Promise.resolve(localServer.quit())
   }
   window.history.replaceState({}, '', `${window.location.pathname}`) // remove qs
   bot.end('You left the server')

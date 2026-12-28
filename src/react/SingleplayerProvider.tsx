@@ -89,13 +89,16 @@ export const readWorlds = (abortController: AbortController) => {
           }
         }
         const levelName = levelDat.LevelName as string | undefined
+        const sizeInRegionFolder = size
         return {
           name: folder,
           title: levelName ?? folder,
           lastPlayed: levelDat.LastPlayed && longArrayToNumber(levelDat.LastPlayed),
-          detail: `${levelDat.Version?.Name ?? 'unknown version'}, ${folder}`,
+          detail: levelDat.Version?.Name
+            ? `Minecraft ${levelDat.Version.Name}`
+            : 'Minecraft version unknown',
           iconSrc: iconBase64 ? `data:image/png;base64,${iconBase64}` : undefined,
-          size,
+          size: sizeInRegionFolder,
           lastModified: levelDatStat.mtimeMs,
           group: 'IndexedDB Memory Worlds'
         } satisfies WorldProps & { lastModified?: number }

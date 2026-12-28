@@ -105,8 +105,8 @@ const World = ({ name, isFocused, title, lastPlayed, size, detail = '', onFocus,
         <MessageFormattedString message={formattedTextOverride} />
       </div> :
         <>
-          <div className={styles.world_info_description_line}>{timeRelativeFormatted} {detail.slice(-30)}</div>
-          <div className={styles.world_info_description_line}>{sizeFormatted}</div>
+          <div className={styles.world_info_description_line}>{detail.slice(-30)}{timeRelativeFormatted ? ` · ${timeRelativeFormatted}` : ''}</div>
+          <div className={styles.world_info_description_line}>{sizeFormatted || 'No saved region data'}</div>
         </>}
     </div>
     <div style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', marginLeft: 4, display: 'flex', alignItems: 'center' }}>

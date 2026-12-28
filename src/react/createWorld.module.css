@@ -8,3 +8,41 @@
 .world_layer {
 
 }
+
+.form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.fieldLabel {
+    width: 300px;
+    color: var(--mc-text, #fff);
+    font-family: var(--mc-font, mojangles, minecraft, monospace);
+    font-size: var(--mc-font-size, 8px);
+    text-align: left;
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
+}
+
+.options {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.optionRow {
+    width: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.optionLabel {
+    color: var(--mc-text-muted, #a0a0a0);
+    font-size: var(--mc-font-size, 8px);
+    text-shadow: var(--mc-text-shadow, 1px 1px #3f3f3f);
+}

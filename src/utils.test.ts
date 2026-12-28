@@ -102,5 +102,10 @@ describe('parseServerAddress', () => {
       port: '25565',
       isWebSocket: false
     })
+    expect(parseServerAddress('[2001:db8::1]:25565')).toEqual({
+      host: '[2001:db8::1]',
+      port: '25565',
+      isWebSocket: false
+    })
   })
 })

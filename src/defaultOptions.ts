@@ -92,7 +92,7 @@ export const defaultOptions = {
   // antiAliasing: false,
   topRightTimeDisplay: 'only-fullscreen' as 'only-fullscreen' | 'always' | 'never',
 
-  singleplayerAutoSave: false,
+  singleplayerAutoSave: true,
   alwaysBackupWorldBeforeLoading: undefined as boolean | undefined | null,
   alwaysShowMobileControls: false,
   /** Never enable touch controls, even if the device reports a touchscreen (e.g. laptops with mouse & keyboard). */

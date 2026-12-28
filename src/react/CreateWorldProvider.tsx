@@ -32,16 +32,17 @@ export default () => {
       }}
       createClick={async () => {
         // create new world
-        const { title, type, version, gameMode, plugins, seed } = creatingWorldState
-        // todo display path in ui + disable if exist
-        const savePath = await uniqueFileNameFromWorldName(title, getWorldsPath())
+        const { title, type, version, gameMode, difficulty, allowCommands, plugins, seed } = creatingWorldState
+        const worldTitle = title.trim()
+        if (!worldTitle) return
+        const savePath = await uniqueFileNameFromWorldName(worldTitle, getWorldsPath())
         await mkdirRecursive(savePath)
         setHasLocalWorlds(true)
         await loadPluginsIntoWorld(savePath, plugins)
         hideCurrentModal()
         window.dispatchEvent(new CustomEvent('singleplayer', {
           detail: {
-            levelName: title,
+            levelName: worldTitle,
             version,
             generation: {
               name: type,
@@ -49,6 +50,8 @@ export default () => {
             },
             'worldFolder': savePath,
             gameMode: gameMode === 'survival' ? 0 : 1,
+            difficulty: ['peaceful', 'easy', 'normal', 'hard'].indexOf(difficulty),
+            'everybody-op': allowCommands,
           },
         }))
       }}

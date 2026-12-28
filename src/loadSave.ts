@@ -185,6 +185,10 @@ export const loadSave = async (root = '/world', connectOptions?: Partial<Connect
     // todo check gamemode level.dat data etc
     detail: {
       version,
+      levelName: levelDat?.LevelName,
+      gameMode: levelDat?.GameType,
+      difficulty: levelDat?.Difficulty,
+      'everybody-op': !!levelDat?.allowCommands,
       ...root === '/world' ? {} : {
         'worldFolder': root
       },

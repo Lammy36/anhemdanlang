@@ -11,47 +11,12 @@ import SelectGameVersion from './SelectGameVersion'
 import styles from './createWorld.module.css'
 import { InputOption, showInputsModal, showOptionsModal } from './SelectOption'
 import { withInjectableUi } from './extendableSystem'
+import { defaultWorldName, previewJavaSeed } from './worldCreation'
 
 // const worldTypes = ['default', 'flat', 'largeBiomes', 'amplified', 'customized', 'buffet', 'debug_all_block_states']
 const worldTypes = ['default', 'flat', 'empty', 'nether', 'all_the_blocks']
 const gameModes = ['survival', 'creative'/* , 'adventure', 'spectator' */]
-
-const JAVA_LONG_MIN = -0x80_00_00_00_00_00_00_00n
-const JAVA_LONG_MAX = 0x7f_ff_ff_ff_ff_ff_ff_ffn
-
-/** Java `String.hashCode()` (UTF-16), same as Java Edition create-world word seeds. */
-const javaStringHash = (s: string) => {
-  let h = 0
-  for (let i = 0; i < s.length; i++) {
-    // Java String.hashCode (UTF-16 code units, signed 32-bit overflow)
-    /* eslint-disable-next-line unicorn/prefer-math-trunc, unicorn/prefer-code-point -- matches Java Edition */
-    h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
-  }
-  return h
-}
-
-type SeedPreview =
-  | { kind: 'empty' }
-  | { kind: 'numeric', value: string }
-  | { kind: 'hashed', value: string, why: string }
-
-/** Mirrors MC `WorldOptions.parseSeed` (Java Edition 1.18–26.3 create world). */
-function previewJavaSeed (raw: string): SeedPreview {
-  if (raw.length === 0) return { kind: 'empty' }
-  if (/^-?\d+$/.test(raw)) {
-    try {
-      const v = BigInt(raw)
-      if (v >= JAVA_LONG_MIN && v <= JAVA_LONG_MAX) return { kind: 'numeric', value: v.toString() }
-    } catch { /* overflow */ }
-    return { kind: 'hashed', value: String(javaStringHash(raw)), why: 'outside a Java long (±2⁶³−1), so Java hashes it like a word' }
-  }
-  let why = 'word seed → Java String.hashCode()'
-  if (raw !== raw.trim()) why = 'Java does not trim: leading/trailing spaces make this a word seed'
-  else if (raw.includes(',') || /\s/.test(raw)) why = 'commas/spaces are not digits, so this is hashed (not the number)'
-  else if (raw.startsWith('+')) why = 'a leading + is not a Java long, so this is hashed'
-  else if (/^-?\d+[eE.]/.test(raw)) why = 'decimals / scientific notation are hashed, not parsed as a number'
-  return { kind: 'hashed', value: String(javaStringHash(raw)), why }
-}
+const difficulties = ['peaceful', 'easy', 'normal', 'hard']
 
 /** optional third-party worldgen datapack (.jar / .zip) chosen by the player; stored on this device only, layered on top of vanilla (see worldgen/datapack.ts) */
 const DatapackField = () => {
@@ -107,21 +72,12 @@ const SeedField = ({ seed }: { seed: string }) => {
   )
 }
 
-/** today's date as the world name ("2026-11-22"), "-2", "-3"... when a world of that name exists */
-const defaultWorldName = (existing: string[]) => {
-  const now = new Date()
-  const base = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  const taken = new Set(existing.map(name => name.toLowerCase()))
-  if (!taken.has(base)) return base
-  let i = 2
-  while (taken.has(`${base}-${i}`)) i++
-  return `${base}-${i}`
-}
-
 export const creatingWorldState = proxy({
   title: '',
   type: worldTypes[0],
-  gameMode: 'creative',
+  gameMode: 'survival',
+  difficulty: 'normal',
+  allowCommands: false,
   version: '',
   seed: '',
   plugins: [] as string[]
@@ -139,11 +95,15 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
   const [quota, setQuota] = useState('')
   const [moreOptions, setMoreOptions] = useState(false)
 
-  const { title, type, version, gameMode, plugins, seed } = useSnapshot(creatingWorldState)
+  const { title, type, version, gameMode, difficulty, allowCommands, plugins, seed } = useSnapshot(creatingWorldState)
   useEffect(() => {
     creatingWorldState.version = defaultVersion
-    // the game mode lives in the collapsed advanced options: do not carry a previous choice over unseen
-    creatingWorldState.gameMode = 'creative'
+    // The default should match a normal new Minecraft world. An earlier visit's mode is not carried into a new world.
+    creatingWorldState.gameMode = 'survival'
+    creatingWorldState.difficulty = 'normal'
+    creatingWorldState.allowCommands = false
+    creatingWorldState.type = worldTypes[0]
+    creatingWorldState.seed = ''
     creatingWorldState.title = defaultWorldName([])
     void existingWorldNames?.().then(names => {
       // only while the player has not typed a name yet
@@ -154,13 +114,14 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
     })
   }, [])
 
-  return <Screen title="Create New World" backdrop="dirt">
+  return <Screen title="Create New World" backdrop="dirt" contentStyle={{ width: 320 }}>
     <form
-      style={{ display: 'flex' }} onSubmit={(e) => {
+      className={styles.form} onSubmit={(e) => {
         e.preventDefault()
         createClick()
       }}
     >
+      <label className={styles.fieldLabel}>World Name</label>
       <Input
         autoFocus
         value={title}
@@ -170,13 +131,14 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
         placeholder='World name'
       />
       <button type='submit' style={{ visibility: 'hidden' }} />
+      <label className={styles.fieldLabel}>World Seed</label>
+      <SeedField seed={seed} />
+      <Button onClick={() => setMoreOptions(open => !open)}>{moreOptions ? 'Fewer options' : 'More World Options...'}</Button>
     </form>
-    <SeedField seed={seed} />
-    <Button onClick={() => setMoreOptions(open => !open)}>{moreOptions ? 'Fewer options' : 'More options...'}</Button>
     {moreOptions && (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span className='muted' style={{ fontSize: 9 }}>Version</span>
+      <div className={styles.options}>
+        <div className={styles.optionRow}>
+          <span className={styles.optionLabel}>Version</span>
           <SelectGameVersion
             versions={versions.map((obj) => { return { value: obj.version, label: obj.label } })}
             selected={{ value: version || defaultVersion, label: version || defaultVersion }}
@@ -186,7 +148,7 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
             containerStyle={{ width: '120px' }}
           />
         </div>
-        <div style={{ display: 'flex' }}>
+        <div className={styles.optionRow}>
           {/* survival worlds start with a stack of ender pearls (server side), see space-squid `startingPearls` */}
           <Button
             onClick={() => {
@@ -196,10 +158,23 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
           >
             Game Mode: {gameMode}
           </Button>
+          <Button
+            onClick={() => {
+              const index = difficulties.indexOf(difficulty)
+              creatingWorldState.difficulty = difficulties[index === difficulties.length - 1 ? 0 : index + 1]
+            }}
+          >
+            Difficulty: {difficulty}
+          </Button>
           <Button disabled>
             Save Type: Java
           </Button>
         </div>
+        <Button
+          onClick={() => { creatingWorldState.allowCommands = !allowCommands }}
+        >
+          Allow Cheats: {allowCommands ? 'ON' : 'OFF'}
+        </Button>
         {type === 'default' && <DatapackField />}
       </div>
     )}
@@ -246,7 +221,7 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
       }}
       >Cancel
       </Button>
-      <Button disabled={!title} onClick={createClick}>
+      <Button disabled={!title.trim()} onClick={createClick}>
         Create New World
       </Button>
     </div>

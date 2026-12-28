@@ -4,6 +4,7 @@ export const parseServerAddress = (address: string | undefined, removeHttp = tru
   if (!address) {
     return { host: '', isWebSocket: false, serverIpFull: '' }
   }
+  address = address.trim()
 
   if (/^ws:[^/]/.test(address)) address = address.replace('ws:', 'ws://')
   if (/^wss:[^/]/.test(address)) address = address.replace('wss:', 'wss://')
@@ -14,6 +15,18 @@ export const parseServerAddress = (address: string | undefined, removeHttp = tru
 
   if (removeHttp) {
     address = address.replace(/^https?:\/\//, '')
+  }
+
+  const bracketedIpv6 = /^(\[[\da-fA-F:]+])(?::(\d+))?(?::(\d+(?:\.\d+){1,2}))?$/.exec(address)
+  if (bracketedIpv6) {
+    const [, host, port, version] = bracketedIpv6
+    return {
+      host,
+      ...(port ? { port } : {}),
+      ...(version ? { version } : {}),
+      isWebSocket: false,
+      serverIpFull: port ? `${host}:${port}` : host
+    }
   }
 
   const parts = address.split(':')

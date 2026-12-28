@@ -17,7 +17,8 @@ import {
   gameAdditionalState
 } from '../globalState'
 import { fsState } from '../loadSave'
-import { disconnect } from '../flyingSquidUtils'
+import { disconnect, saveServer } from '../flyingSquidUtils'
+import { exportWorld } from '../builtinCommands'
 import { pointerLock } from '../utils'
 import { setLoadingScreenStatus } from '../appStatus'
 import { closeWan, openToWanAndCopyJoinLink, getJoinLink } from '../localServerMultiplayer'
@@ -219,7 +220,11 @@ export default () => {
     if (fsStateSnap.inMemorySave || !singleplayer) {
       return showOptionsModal('World actions...', [])
     }
-    const action = await showOptionsModal('World actions...', ['Save to browser memory'])
+    const action = await showOptionsModal('World actions...', ['Save Now', 'Save to browser memory', 'Export World'])
+    if (action === 'Save Now') {
+      await saveServer(false)
+      showNotification('World saved', 'Your progress is saved in browser storage.')
+    }
     if (action === 'Save to browser memory') {
       const path = await saveToBrowserMemory()
       if (!path) return
@@ -229,6 +234,12 @@ export default () => {
       // fsState.syncFs = false
       // fsState.isReadonly = false
       // fsState.remoteBackend = false
+    }
+    if (action === 'Export World') {
+      const worldFolder = fsState.inMemorySavePath
+      if (!worldFolder) return
+      await saveServer(false)
+      await exportWorld(worldFolder, 'zip')
     }
   }
 
@@ -283,7 +294,7 @@ export default () => {
       <Button className="button" style={{ width: '200px' }} onClick={() => openOptionsMenu('main')}>Options...</Button>
       {/* Vanilla pause menu puts Save and Quit to Title / Disconnect right below Options...; client extras follow */}
       {!lockConnect && <Button className="button" style={{ width: '200px' }} onClick={disconnect}>
-        {fsState.inMemorySave && !fsState.syncFs && !fsState.isReadonly ? 'Save and Quit to Title' : 'Disconnect'}
+        {singleplayer ? 'Save and Quit to Title' : 'Disconnect'}
       </Button>}
       <PauseLinkButtons />
       {serverSupportsVoice && (

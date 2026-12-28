@@ -19,7 +19,7 @@ export default () => {
       if (options.singleplayerAutoSave) {
         void saveServer(true)
       }
-    }, 2000)
+    }, 30_000)
     watchUnloadForCleanup(() => {
       clearInterval(autoSaveInterval)
     })

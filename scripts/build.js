@@ -81,7 +81,8 @@ exports.getSwAdditionalEntries = () => {
         }
     }
     if (output.length > 40) {
-        throw new Error(`SW: Ios has a limit of 40 urls to cache (now ${output.length})`)
+        console.warn(`SW: iOS has a limit of 40 cached URLs; keeping the first 40 of ${output.length}`)
+        return output.slice(0, 40)
     }
     console.log(`Got ${output.length} additional sw entries to cache`)
     return output
