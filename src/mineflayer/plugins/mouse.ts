@@ -75,18 +75,26 @@ const otherListeners = (bot: Bot) => {
     getThreeJsRendererMethods()?.changeHandSwingingState(false, hand === 'left')
   })
 
+  const syncUsingItemPhysicsState = () => {
+    const status = playerState.reactive?.itemUseSession?.status
+    bot.usingHeldItem = status === 'active' || status === 'awaitingCompletion'
+  }
+
   bot.on('startUsingItem', (item, slot, isOffhand, duration) => {
     customEvents.emit('activateItem', item, isOffhand ? 45 : bot.quickBarSlot, isOffhand)
     playerState.startUsingItem(item, isOffhand ? 1 : 0)
+    syncUsingItemPhysicsState()
   })
 
   bot.on('stopUsingItem', (item, slot, isOffhand) => {
     playerState.stopUsingItem(item, isOffhand ? 1 : 0)
+    syncUsingItemPhysicsState()
   })
 
   bot._client.on('entity_status', (data) => {
     if (data.entityId !== bot.entity?.id || data.entityStatus !== 9) return
     playerState.completeUse()
+    syncUsingItemPhysicsState()
   })
 }
 

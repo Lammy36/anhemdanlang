@@ -90,13 +90,15 @@ export const readWorlds = (abortController: AbortController) => {
         }
         const levelName = levelDat.LevelName as string | undefined
         const sizeInRegionFolder = size
+        const gameModeNames = ['Survival', 'Creative', 'Adventure', 'Spectator']
+        const modeName = levelDat.hardcore ? 'Hardcore' : gameModeNames[levelDat.GameType] ?? 'Survival'
         return {
           name: folder,
           title: levelName ?? folder,
           lastPlayed: levelDat.LastPlayed && longArrayToNumber(levelDat.LastPlayed),
           detail: levelDat.Version?.Name
-            ? `Minecraft ${levelDat.Version.Name}`
-            : 'Minecraft version unknown',
+            ? `Minecraft ${levelDat.Version.Name} · ${modeName}`
+            : `Minecraft version unknown · ${modeName}`,
           iconSrc: iconBase64 ? `data:image/png;base64,${iconBase64}` : undefined,
           size: sizeInRegionFolder,
           lastModified: levelDatStat.mtimeMs,

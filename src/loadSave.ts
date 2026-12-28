@@ -188,6 +188,7 @@ export const loadSave = async (root = '/world', connectOptions?: Partial<Connect
       levelName: levelDat?.LevelName,
       gameMode: levelDat?.GameType,
       difficulty: levelDat?.Difficulty,
+      hardcore: !!levelDat?.hardcore,
       'everybody-op': !!levelDat?.allowCommands,
       ...root === '/world' ? {} : {
         'worldFolder': root

@@ -247,9 +247,28 @@ export class PlayerStateControllerMain {
 
     bot._client.on('login', (packet) => {
       handleDimensionData(packet)
+      // Mineflayer 1.21.4 passes only worldState to its game handler, which drops the
+      // top-level isHardcore flag and maps the string difficulty packet through a
+      // numeric lookup. Read the raw fields here so hardcore/difficulty are accurate.
+      const game = (bot.game ??= {} as any) as any
+      const raw = packet as any
+      if (typeof raw.isHardcore === 'boolean') game.hardcore = raw.isHardcore
     })
     bot._client.on('respawn', (packet) => {
       handleDimensionData(packet)
+      const raw = packet as any
+      const state = raw.worldState ?? raw
+      const game = (bot.game ??= {} as any) as any
+      if (typeof state.isHardcore === 'boolean') game.hardcore = state.isHardcore
+      else if (typeof raw.isHardcore === 'boolean') game.hardcore = raw.isHardcore
+    })
+    bot._client.on('difficulty', (packet) => {
+      const difficultyNames = ['peaceful', 'easy', 'normal', 'hard']
+      const game = (bot.game ??= {} as any) as any
+      const raw = packet as any
+      game.difficulty = typeof raw.difficulty === 'number'
+        ? difficultyNames[raw.difficulty]
+        : raw.difficulty
     })
 
     // Movement tracking

@@ -2,8 +2,8 @@
 // Please do not change this file!
 interface CssExports {
   'bottom-info': string;
-  bottomInfo: string;
   'bottom-right': string;
+  bottomInfo: string;
   bottomRight: string;
   edition: string;
   'game-title': string;
@@ -13,14 +13,13 @@ interface CssExports {
   menu: string;
   'menu-row': string;
   menuRow: string;
-  minec: string;
   minecraft: string;
   'product-description': string;
+  'product-info': string;
   'product-link': string;
   productDescription: string;
   productInfo: string;
   productLink: string;
-  raft: string;
   root: string;
   splash: string;
   splashAnim: string;

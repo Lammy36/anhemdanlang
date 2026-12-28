@@ -32,7 +32,7 @@ import { switchGameMode } from './packetsReplay/replayPackets'
 import { tabListState } from './react/PlayerListOverlayProvider'
 import { type ActionType, type ActionHoldConfig, type CustomAction } from './appConfig'
 import { playerState } from './mineflayer/playerState'
-import { shouldBlockSprint, shouldSlowWhileUsing } from './mineflayer/movementWhileUsing'
+import { shouldBlockSprint } from './mineflayer/movementWhileUsing'
 import { setTalking, toggleTalking } from './voice/voiceChat'
 import { voiceChatStatus } from './react/VoiceMicrophone'
 import { emulateMouseClick } from './app/gamepadCursor'
@@ -161,16 +161,12 @@ updateDoPreventDefault()
 
 type MovementControl = 'forward' | 'back' | 'left' | 'right'
 const movementControls = ['forward', 'back', 'left', 'right'] as const satisfies readonly MovementControl[]
-const movementPulsePeriodTicks = 5
-const movementPulseIntervalMs = 50
 const desiredMovementState: Record<MovementControl, boolean> = {
   forward: false,
   back: false,
   left: false,
   right: false,
 }
-let movementPulsePhase = 0
-let movementPulseTimer: number | undefined
 let movementGuardsBot: typeof bot | undefined
 let removeMovementUseSubscription: (() => void) | undefined
 
@@ -191,48 +187,23 @@ const setSprinting = (state: boolean) => {
 
 const applyMovementControls = () => {
   if (!bot) return
-
-  const slowInput = shouldSlowWhileUsing(playerState.reactive?.itemUseSession, Boolean(bot.vehicle))
-  const suppressInput = slowInput && movementPulsePhase !== 0
+  // Vanilla's 0.2x item-use input scaling is applied inside the physics engine
+  // from `bot.usingHeldItem` (usingItemSpeed), so control states stay analog-free
+  // and are not pulsed or suppressed here.
   for (const key of movementControls) {
-    const nextState = desiredMovementState[key] && !suppressInput
+    const nextState = desiredMovementState[key]
     if (nextState === Boolean(bot.controlState[key])) continue
     bot.setControlState(key, nextState)
   }
 }
 
-const refreshMovementControls = () => {
+const syncUsingItemPhysicsState = () => {
   if (!bot) return
+  const status = playerState.reactive?.itemUseSession?.status
+  bot.usingHeldItem = status === 'active' || status === 'awaitingCompletion'
+}
 
-  const slowInput = shouldSlowWhileUsing(playerState.reactive?.itemUseSession, Boolean(bot.vehicle))
-  const hasMovementInput = movementControls.some(key => desiredMovementState[key])
-  if (slowInput && hasMovementInput) {
-    if (!movementPulseTimer) {
-      // Mineflayer exposes boolean control states, not LocalPlayer's analog
-      // impulses. One enabled tick followed by four suppressed ticks is the
-      // closest input-stage equivalent to vanilla's * 0.2.
-      movementPulsePhase = 0
-      movementPulseTimer = window.setInterval(() => {
-        const stillSlow = shouldSlowWhileUsing(playerState.reactive?.itemUseSession, Boolean(bot.vehicle))
-        const stillMoving = movementControls.some(key => desiredMovementState[key])
-        if (!stillSlow || !stillMoving) {
-          if (movementPulseTimer) clearInterval(movementPulseTimer)
-          movementPulseTimer = undefined
-          movementPulsePhase = 0
-          applyMovementControls()
-          return
-        }
-        movementPulsePhase = (movementPulsePhase + 1) % movementPulsePeriodTicks
-        applyMovementControls()
-      }, movementPulseIntervalMs)
-    }
-  } else {
-    if (movementPulseTimer) {
-      clearInterval(movementPulseTimer)
-      movementPulseTimer = undefined
-    }
-    movementPulsePhase = 0
-  }
+const refreshMovementControls = () => {
   applyMovementControls()
 }
 
@@ -245,12 +216,6 @@ const setupMovementUseGuards = () => {
   for (const key of movementControls) {
     desiredMovementState[key] = false
   }
-  if (movementPulseTimer) {
-    clearInterval(movementPulseTimer)
-    movementPulseTimer = undefined
-  }
-  movementPulsePhase = 0
-
   const originalSetControlState = bot.setControlState.bind(bot)
   bot.setControlState = (control, state) => {
     if (control === 'sprint' && state && shouldBlockSprint(playerState.reactive?.itemUseSession)) {
@@ -267,6 +232,7 @@ const setupMovementUseGuards = () => {
   if (playerState.reactive) {
     removeMovementUseSubscription = subscribe(playerState.reactive, (ops) => {
       if (!ops.some(([, path]) => path[0] === 'itemUseSession')) return
+      syncUsingItemPhysicsState()
       if (shouldBlockSprint(playerState.reactive?.itemUseSession)) {
         forceSprintOff()
       }
@@ -274,6 +240,7 @@ const setupMovementUseGuards = () => {
     }, true)
   }
 
+  syncUsingItemPhysicsState()
   if (shouldBlockSprint(playerState.reactive?.itemUseSession)) {
     forceSprintOff()
   }

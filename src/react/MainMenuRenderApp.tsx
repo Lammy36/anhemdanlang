@@ -143,6 +143,7 @@ const MainMenuRenderAppBase = () => {
           <MainMenu
             singleplayerAvailable={singleplayerAvailable}
             connectToServerAction={() => showModal({ reactType: 'serversList' })}
+            officialServerAction={() => showModal({ reactType: 'official-server' })}
             singleplayerAction={async () => {
               // no worlds yet: straight to Create World (opening the list first and switching once it loaded empty flickered)
               if (knownNoLocalWorlds()) {

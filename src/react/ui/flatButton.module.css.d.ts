@@ -5,7 +5,6 @@ interface CssExports {
   danger: string;
   icon: string;
   iconOnly: string;
-  primary: string;
   root: string;
   small: string;
   text: string;

@@ -27,6 +27,7 @@ type Action = (e: React.MouseEvent<HTMLButtonElement>) => void
 interface Props {
   connectToServerAction?: Action
   singleplayerAction?: Action
+  officialServerAction?: Action
   optionsAction?: Action
   githubAction?: Action
   openFileAction?: Action
@@ -46,6 +47,7 @@ const MainMenuBase = ({
   connectToServerAction,
   mapsProvider,
   singleplayerAction,
+  officialServerAction,
   optionsAction,
   githubAction,
   openFileAction,
@@ -166,6 +168,17 @@ const MainMenuBase = ({
             }}
           >
             Singleplayer
+          </ButtonWithTooltip>
+          <ButtonWithTooltip
+            onClick={() => officialServerAction?.(null as any)}
+            initialTooltip={{
+              content: 'Play exact Minecraft 1.21.4 on the official Mojang server',
+              placement: 'left',
+              offset: -40
+            }}
+            data-test-id='official-server-button'
+          >
+            Official 1.21.4
           </ButtonWithTooltip>
           <ButtonWithTooltip
             initialTooltip={{

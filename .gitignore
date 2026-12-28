@@ -28,3 +28,10 @@ src/react/npmReactComponents.ts
 /test-results/
 /playwright-report/
 /benchmark.txt
+
+# parity lab reports
+/parity-results/
+
+# vendored local server build output is source-of-truth here
+!packages/flying-squid/dist/
+!packages/flying-squid/dist/**

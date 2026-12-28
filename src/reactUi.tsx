@@ -9,6 +9,7 @@ import DeathScreenProvider from './react/DeathScreenProvider'
 import OptionsRenderApp from './react/OptionsRenderApp'
 import MainMenuRenderApp from './react/MainMenuRenderApp'
 import SingleplayerProvider from './react/SingleplayerProvider'
+import OfficialServerModal from './react/OfficialServerModal'
 import CreateWorldProvider from './react/CreateWorldProvider'
 import AppStatusProvider from './react/AppStatusProvider'
 import SelectOption from './react/SelectOption'
@@ -253,6 +254,7 @@ const AppBase = () => {
             <AllWidgets />
             <SingleplayerProvider />
             <CreateWorldProvider />
+            <OfficialServerModal />
             <AppStatusProvider />
             <KeybindingsScreenProvider />
             <VoiceChatConsentProvider />

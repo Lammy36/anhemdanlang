@@ -5,11 +5,7 @@ interface CssExports {
   addressField: string;
   addressIcon: string;
   advancedToggle: string;
-  barOn: string;
   bars: string;
-  barsLoading: string;
-  barsOffline: string;
-  barsPulse: string;
   button: string;
   checkbox: string;
   connectButton: string;

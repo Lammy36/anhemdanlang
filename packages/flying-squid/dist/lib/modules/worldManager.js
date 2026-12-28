@@ -1,0 +1,120 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.server = void 0;
+const user_error_1 = __importDefault(require("../user_error"));
+const presets_1 = require("../worldGenerations/presets");
+/**
+ * Multiverse-style world management commands on top of `serv.createWorld` / `serv.removeWorld` / `player.changeWorld`:
+ *   /mv create <name> <normal|nether|end> [-s <seed>] [-g <generator>] [-t <preset>]
+ *   /mv list | /mv info [world] | /mv who [world] | /mv tp <world> [player] | /mv remove <world>
+ * (plus the short forms /mvcreate /mvlist /mvinfo /mvwho /mvtp /mvremove)
+ */
+const ENV_ALIASES = { normal: 'normal', overworld: 'normal', nether: 'nether', end: 'end', the_end: 'end', the_nether: 'nether' };
+const tokenize = (input) => input.trim().split(/\s+/).filter(Boolean);
+function parseFlags(tokens) {
+    const positional = [];
+    const flags = {};
+    for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (/^-[sgt]$/.test(t)) {
+            if (i + 1 >= tokens.length)
+                throw new user_error_1.default(`Flag ${t} needs a value`);
+            flags[t[1]] = tokens[++i];
+        }
+        else
+            positional.push(t);
+    }
+    return { positional, flags };
+}
+const server = function (serv) {
+    const worldOf = (name) => {
+        const w = serv.worlds[name];
+        if (!w)
+            throw new user_error_1.default(`Unknown world '${name}'. Worlds: ${Object.keys(serv.worlds).join(', ')}`);
+        return w;
+    };
+    const describe = (name) => {
+        const w = worldOf(name);
+        const spec = serv.worldSpecs[name];
+        const players = serv.players.filter(p => p.world === w).length;
+        return `${name}: ${w.environment}, generator ${w.generatorName}${spec?.preset && spec.preset !== 'default' ? ` (${spec.preset})` : ''}, seed ${w.seed}, ${players} player${players === 1 ? '' : 's'}`;
+    };
+    const actions = {
+        create(args) {
+            const { positional, flags } = parseFlags(args);
+            const [name, envName] = positional;
+            if (!name || !envName)
+                throw new user_error_1.default('Usage: /mv create <name> <normal|nether|end> [-s <seed>] [-g <generator>] [-t <preset>]');
+            if (!/^[A-Za-z0-9_-]{1,32}$/.test(name))
+                throw new user_error_1.default('World names may only contain letters, digits, _ and - (max 32 characters)');
+            const environment = ENV_ALIASES[envName.toLowerCase()];
+            if (!environment)
+                throw new user_error_1.default(`Unknown environment '${envName}' (normal | nether | end)`);
+            if (flags.t && !presets_1.NOISE_PRESETS.includes(flags.t))
+                throw new user_error_1.default(`Unknown preset '${flags.t}' (${presets_1.NOISE_PRESETS.join(' | ')})`);
+            if (flags.t && flags.t !== 'default' && environment !== 'normal')
+                throw new user_error_1.default('Presets only apply to normal worlds');
+            const world = serv.createWorld({ name, environment, generator: flags.g, seed: flags.s, preset: flags.t });
+            return `Created world '${name}' (${world.environment}, generator ${world.generatorName}, seed ${world.seed}). Use /mv tp ${name}`;
+        },
+        list() {
+            return Object.keys(serv.worlds).map(describe).join('\n');
+        },
+        info([name], ctx) {
+            return describe(name ?? Object.keys(serv.worlds).find(n => serv.worlds[n] === ctx.player?.world) ?? 'overworld');
+        },
+        who([name]) {
+            const names = name ? [name] : Object.keys(serv.worlds);
+            return names.map(n => `${n}: ${serv.players.filter(p => p.world === worldOf(n)).map(p => p.username).join(', ') || '-'}`).join('\n');
+        },
+        async tp([name, target], ctx) {
+            if (!name)
+                throw new user_error_1.default('Usage: /mv tp <world> [player]');
+            const world = worldOf(name);
+            const player = target ? serv.getPlayer(target) : ctx.player;
+            if (!player)
+                throw new user_error_1.default(target ? `Player '${target}' is not online` : 'Specify a player when using this from the console');
+            await player.changeWorld(world, { dimension: world.dimensionId });
+            return `Teleported ${player.username} to ${name}`;
+        },
+        async remove([name]) {
+            if (!name)
+                throw new user_error_1.default('Usage: /mv remove <world>');
+            await serv.removeWorld(name);
+            return `Removed world '${name}'`;
+        }
+    };
+    actions.teleport = actions.tp;
+    actions.unload = actions.remove;
+    actions.delete = actions.remove;
+    serv.commands.add({
+        base: 'mv',
+        info: 'Multiverse-style world management',
+        usage: '/mv <create|list|info|who|tp|remove> ...',
+        tab: ['mvAction', 'mvTarget', 'mvEnvironment'],
+        op: true,
+        parse: (str) => tokenize(str),
+        async action(tokens, ctx) {
+            const [sub, ...args] = tokens;
+            const fn = actions[(sub ?? 'list').toLowerCase()];
+            if (!fn)
+                throw new user_error_1.default(`Unknown subcommand '${sub}'. Try: create, list, info, who, tp, remove`);
+            return await fn(args, ctx);
+        }
+    });
+    for (const sub of ['create', 'list', 'info', 'who', 'tp', 'remove']) {
+        serv.commands.add({
+            base: 'mv' + sub,
+            info: `/mv ${sub}`,
+            usage: `/mv${sub} ...`,
+            tab: sub === 'create' ? ['text', 'worldEnvironment'] : sub === 'list' ? [] : ['world'],
+            op: true,
+            parse: (str) => tokenize(str),
+            action: async (tokens, ctx) => await actions[sub](tokens, ctx)
+        });
+    }
+};
+exports.server = server;

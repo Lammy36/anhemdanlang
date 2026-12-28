@@ -32,7 +32,7 @@ export default () => {
       }}
       createClick={async () => {
         // create new world
-        const { title, type, version, gameMode, difficulty, allowCommands, plugins, seed } = creatingWorldState
+        const { title, type, version, gameMode, difficulty, hardcore, allowCommands, plugins, seed } = creatingWorldState
         const worldTitle = title.trim()
         if (!worldTitle) return
         const savePath = await uniqueFileNameFromWorldName(worldTitle, getWorldsPath())
@@ -49,8 +49,9 @@ export default () => {
               options: seed === '' ? {} : { seed }
             },
             'worldFolder': savePath,
-            gameMode: gameMode === 'survival' ? 0 : 1,
+            gameMode: Math.max(0, ['survival', 'creative', 'adventure', 'spectator'].indexOf(gameMode)),
             difficulty: ['peaceful', 'easy', 'normal', 'hard'].indexOf(difficulty),
+            hardcore,
             'everybody-op': allowCommands,
           },
         }))

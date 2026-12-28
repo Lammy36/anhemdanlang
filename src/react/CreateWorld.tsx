@@ -16,7 +16,7 @@ import { defaultWorldName, previewJavaSeed } from './worldCreation'
 // const worldTypes = ['default', 'flat', 'largeBiomes', 'amplified', 'customized', 'buffet', 'debug_all_block_states']
 const worldTypes = ['default', 'classic', 'flat', 'empty', 'nether', 'all_the_blocks']
 const worldTypeLabels: Record<string, string> = { classic: 'classic (no big caves)' }
-const gameModes = ['survival', 'creative'/* , 'adventure', 'spectator' */]
+const gameModes = ['survival', 'creative', 'adventure', 'spectator']
 const difficulties = ['peaceful', 'easy', 'normal', 'hard']
 
 /** optional third-party worldgen datapack (.jar / .zip) chosen by the player; stored on this device only, layered on top of vanilla (see worldgen/datapack.ts) */
@@ -78,6 +78,7 @@ export const creatingWorldState = proxy({
   type: worldTypes[0],
   gameMode: 'survival',
   difficulty: 'normal',
+  hardcore: false,
   allowCommands: false,
   version: '',
   seed: '',
@@ -96,12 +97,13 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
   const [quota, setQuota] = useState('')
   const [moreOptions, setMoreOptions] = useState(false)
 
-  const { title, type, version, gameMode, difficulty, allowCommands, plugins, seed } = useSnapshot(creatingWorldState)
+  const { title, type, version, gameMode, difficulty, hardcore, allowCommands, plugins, seed } = useSnapshot(creatingWorldState)
   useEffect(() => {
     creatingWorldState.version = defaultVersion
     // The default should match a normal new Minecraft world. An earlier visit's mode is not carried into a new world.
     creatingWorldState.gameMode = 'survival'
     creatingWorldState.difficulty = 'normal'
+    creatingWorldState.hardcore = false
     creatingWorldState.allowCommands = false
     creatingWorldState.type = worldTypes[0]
     creatingWorldState.seed = ''
@@ -150,32 +152,47 @@ const CreateWorldBase = ({ cancelClick, createClick, customizeClick, versions, d
           />
         </div>
         <div className={styles.optionRow}>
-          {/* survival worlds start with a stack of ender pearls (server side), see space-squid `startingPearls` */}
           <Button
             onClick={() => {
               const index = gameModes.indexOf(gameMode)
-              creatingWorldState.gameMode = gameModes[index === gameModes.length - 1 ? 0 : index + 1]
+              const next = gameModes[index === gameModes.length - 1 ? 0 : index + 1]
+              creatingWorldState.gameMode = next
+              if (next !== 'survival') creatingWorldState.hardcore = false
             }}
           >
             Game Mode: {gameMode}
           </Button>
           <Button
+            disabled={hardcore}
             onClick={() => {
               const index = difficulties.indexOf(difficulty)
               creatingWorldState.difficulty = difficulties[index === difficulties.length - 1 ? 0 : index + 1]
             }}
           >
-            Difficulty: {difficulty}
+            Difficulty: {hardcore ? 'hard (locked)' : difficulty}
           </Button>
           <Button disabled>
             Save Type: Java
           </Button>
         </div>
-        <Button
-          onClick={() => { creatingWorldState.allowCommands = !allowCommands }}
-        >
-          Allow Cheats: {allowCommands ? 'ON' : 'OFF'}
-        </Button>
+        <div className={styles.optionRow}>
+          <Button
+            onClick={() => {
+              creatingWorldState.hardcore = !hardcore
+              if (!hardcore) {
+                creatingWorldState.gameMode = 'survival'
+                creatingWorldState.difficulty = 'hard'
+              }
+            }}
+          >
+            Hardcore: {hardcore ? 'ON' : 'OFF'}
+          </Button>
+          <Button
+            onClick={() => { creatingWorldState.allowCommands = !allowCommands }}
+          >
+            Allow Cheats: {allowCommands ? 'ON' : 'OFF'}
+          </Button>
+        </div>
         {type === 'default' && <DatapackField />}
       </div>
     )}
