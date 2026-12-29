@@ -194,13 +194,18 @@ exports.server = server;
 const player = function (player, serv, { version }) {
     /** the last click on a block, and if the block took it */
     let blockClick;
-    let lastPlaceTick = -1;
+    const rollback = (position) => {
+        void player.world.getBlock(position).then((block) => {
+            player._client.write('block_change', {
+                location: position,
+                type: serv.supportFeature('theFlattening') ? block.stateId : block.type,
+                metadata: block.metadata
+            });
+        });
+    };
     player._client.on('block_place', async ({ direction, location, cursorY, hand = 0 }) => {
         if (hand !== 0)
             return; // todo-low implement offhand
-        if (lastPlaceTick === serv.tickCount)
-            return;
-        lastPlaceTick = serv.tickCount;
         let clickTaken;
         blockClick = { time: serv.tickCount, taken: new Promise(resolve => { clickTaken = resolve; }) };
         // a chunk that fails to load must not leave the next item use waiting
@@ -219,27 +224,30 @@ const player = function (player, serv, { version }) {
         block.position = referencePosition;
         //@ts-ignore TODO
         block.direction = direction;
+        if (direction === -1) {
+            rollback(referencePosition);
+            return;
+        }
         const directionVector = block.boundingBox === 'empty' ? new vec3_1.Vec3(0, 0, 0) : directionToVector[direction];
         const placedPosition = referencePosition.plus(directionVector);
         if (await interact(block)) {
             // cancel optimistic placement
-            void player.world.getBlock(placedPosition).then((block) => {
-                // todo need to fix entity data?
-                player._client.write('block_change', {
-                    location: placedPosition,
-                    type: serv.supportFeature('theFlattening') ? block.stateId : block.type,
-                    metadata: block.metadata
-                });
-            });
+            rollback(placedPosition);
             return;
         }
-        if (player.gameMode >= 2)
+        if (player.gameMode >= 2) {
+            rollback(placedPosition);
             return;
+        }
         const heldItem = player.inventory.slots[36 + player.heldItemSlot];
-        if (!heldItem || direction === -1 || heldItem.type === -1)
+        if (!heldItem || direction === -1 || heldItem.type === -1) {
+            rollback(placedPosition);
             return;
-        if (placedPosition.equals(player.position.floored()))
+        }
+        if (placedPosition.equals(player.position.floored())) {
+            rollback(placedPosition);
             return;
+        }
         const dx = player.position.x - (placedPosition.x + 0.5);
         const dz = player.position.z - (placedPosition.z + 0.5);
         const angle = Math.atan2(dx, -dz) * 180 / Math.PI + 180; // Convert to [0,360[
@@ -251,10 +259,13 @@ const player = function (player, serv, { version }) {
         else if (direction === 1)
             half = 'bottom';
         const placed = await serv.blockFromItem({ item: heldItem, player, world: player.world, direction, angle, half, directionVector, referencePosition, placedPosition });
-        if (!placed)
+        if (!placed) {
+            rollback(placedPosition);
             return;
+        }
         const { block: newBlock, stateId } = placed;
         if (serv.isBlockAllowed && !serv.isBlockAllowed(placedPosition, newBlock.id, { player, type: 'placeBlock' })) {
+            rollback(placedPosition);
             return;
         }
         player.emit('blockPlaced', newBlock);

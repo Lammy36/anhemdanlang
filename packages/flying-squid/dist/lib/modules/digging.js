@@ -67,8 +67,7 @@ const player = function (player, serv, { version }) {
             else {
                 block = columnBlock.getBlock(new vec3_1.Vec3(pos.x & 15, pos.y, pos.z & 15));
             }
-            currentlyDugBlock = block;
-            if (currentlyDugBlock.type === 0)
+            if (block.type === 0)
                 return;
             if (status === 0) {
                 if (player.gameMode === 1) {
@@ -78,53 +77,72 @@ const player = function (player, serv, { version }) {
                         cancelDig({ position: pos, block });
                 }
                 else {
-                    startDigging(pos, sequence);
+                    startDigging(pos, sequence, block);
                 }
             }
             else if (status === 1 || player.gameMode >= 2) {
                 cancelDigging(pos, sequence);
             }
             else if (status === 2) {
-                completeDigging(pos, directionVector, sequence);
+                completeDigging(pos, directionVector, sequence, block);
             }
         }
     });
-    function diggingTime() {
-        // assume holding nothing and usual conditions
-        const customBreakTime = player.customGetBreakTime(currentlyDugBlock);
+    function diggingTime(block) {
+        const customBreakTime = player.customGetBreakTime(block);
         if (customBreakTime !== undefined)
             return customBreakTime * 1000;
-        return currentlyDugBlock.digTime(player.inventory.slots[36 + player.heldItemSlot]?.type ?? null, false, false, false);
+        const heldItem = player.inventory.slots[36 + player.heldItemSlot];
+        const enchantments = heldItem?.nbt?.value?.Enchantments?.value?.value?.map((ench) => ({
+            name: ench.id?.value ?? ench.id,
+            lvl: ench.lvl?.value ?? ench.lvl
+        })) ?? [];
+        return block.digTime(heldItem?.type ?? null, false, !!player.inWater, !player.onGround, enchantments, player.effects ?? {});
     }
-    let currentlyDugBlock;
-    let startDiggingTick;
-    let animationInterval;
-    let expectedDiggingTime;
-    let lastDestroyState;
-    let currentAnimationId;
-    function startDigging(location, sequenceId) {
+    let activeDig;
+    const sameLocation = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
+    function stopAnimation(dig) {
+        if (!dig)
+            return;
+        clearInterval(dig.animationInterval);
+        player._writeOthersNearby('block_break_animation', {
+            entityId: dig.animationId,
+            location: dig.location,
+            destroyStage: -1
+        });
+    }
+    function startDigging(location, sequenceId, block) {
+        stopAnimation(activeDig);
         serv.entityMaxId++;
-        currentAnimationId = serv.entityMaxId;
-        expectedDiggingTime = diggingTime();
-        lastDestroyState = 0;
-        startDiggingTick = serv.tickCount;
+        activeDig = {
+            location,
+            block,
+            animationId: serv.entityMaxId,
+            expectedDiggingTime: diggingTime(block),
+            lastDestroyState: 0,
+            startDiggingTick: serv.tickCount,
+            animationInterval: undefined
+        };
         updateAnimation();
-        animationInterval = player.setInterval(updateAnimation, 100);
+        activeDig.animationInterval = player.setInterval(updateAnimation, 100);
         function updateAnimation() {
-            const currentDiggingTime = Math.max(0, serv.tickCount - startDiggingTick) * 50;
-            let newDestroyState = Math.floor(9 * currentDiggingTime / expectedDiggingTime);
+            const dig = activeDig;
+            if (!dig || !sameLocation(dig.location, location))
+                return;
+            const currentDiggingTime = Math.max(0, serv.tickCount - dig.startDiggingTick) * 50;
+            let newDestroyState = Math.floor(9 * currentDiggingTime / dig.expectedDiggingTime);
             newDestroyState = newDestroyState > 9 ? 9 : newDestroyState;
-            if (newDestroyState !== lastDestroyState) {
+            if (newDestroyState !== dig.lastDestroyState) {
                 player.behavior('breakAnimation', {
-                    lastState: lastDestroyState,
+                    lastState: dig.lastDestroyState,
                     state: newDestroyState,
                     start: startDigging,
                     timePassed: currentDiggingTime,
                     position: location
                 }, ({ state }) => {
-                    lastDestroyState = state;
+                    dig.lastDestroyState = state;
                     player._writeOthersNearby('block_break_animation', {
-                        entityId: currentAnimationId,
+                        entityId: dig.animationId,
                         location,
                         destroyStage: state
                     });
@@ -135,24 +153,23 @@ const player = function (player, serv, { version }) {
             player._client.write('acknowledge_player_digging', {
                 sequenceId, // 1.19
                 location,
-                block: currentlyDugBlock.stateId,
+                block: block.stateId,
                 status: 0,
                 successful: true
             });
         }
     }
     function cancelDigging(location, sequenceId) {
-        clearInterval(animationInterval);
-        player._writeOthersNearby('block_break_animation', {
-            entityId: currentAnimationId,
-            location,
-            destroyStage: -1
-        });
+        const dig = activeDig;
+        if (!dig || !sameLocation(dig.location, location))
+            return;
+        stopAnimation(dig);
+        activeDig = undefined;
         if (serv.supportFeature('acknowledgePlayerDigging')) {
             player._client.write('acknowledge_player_digging', {
                 sequenceId, // 1.19
                 location,
-                block: currentlyDugBlock.stateId,
+                block: dig.block.stateId,
                 status: 1,
                 successful: true
             });
@@ -207,13 +224,17 @@ const player = function (player, serv, { version }) {
         return player.gameMode === 1 ? creativeDigging(position, block, directionVector) : breakBlock(position, block, directionVector);
     };
     const blockDropVelocity = () => new vec3_1.Vec3(serv.randFloat() * 4 - 2, 4, serv.randFloat() * 4 - 2);
-    async function completeDigging(location, directionVector, sequenceId) {
-        clearInterval(animationInterval);
-        const diggingTime = Math.max(0, serv.tickCount - startDiggingTick) * 50;
+    async function completeDigging(location, directionVector, sequenceId, block) {
+        const dig = activeDig;
+        if (!dig || !sameLocation(dig.location, location))
+            return;
+        stopAnimation(dig);
+        activeDig = undefined;
+        const diggingTime = Math.max(0, serv.tickCount - dig.startDiggingTick) * 50;
         let stop = false;
         // const MAX_DIG_DISTANCE = 7
         const MAX_DIG_DISTANCE = 8;
-        const digTimeDiff = expectedDiggingTime - diggingTime;
+        const digTimeDiff = dig.expectedDiggingTime - diggingTime;
         const DIG_TIME_ALLOWED_THRESHOLD = 50;
         const tooFast = digTimeDiff > DIG_TIME_ALLOWED_THRESHOLD;
         const tooFar = player.position.distanceTo(location) > MAX_DIG_DISTANCE;
@@ -226,7 +247,7 @@ const player = function (player, serv, { version }) {
                 location,
                 digTimeAllowedThreshold: DIG_TIME_ALLOWED_THRESHOLD,
                 actualDiggingTime: diggingTime,
-                expectedDiggingTime,
+                expectedDiggingTime: dig.expectedDiggingTime,
                 stop
             }, (data) => {
                 stop = data.stop;
@@ -235,7 +256,7 @@ const player = function (player, serv, { version }) {
             });
         }
         if (!stop && mayDig(location)) {
-            void breakBlock(location, currentlyDugBlock, directionVector, () => {
+            void breakBlock(location, block, directionVector, () => {
                 if (!serv.supportFeature('acknowledgePlayerDigging'))
                     return;
                 player._client.write('acknowledge_player_digging', {
@@ -250,13 +271,13 @@ const player = function (player, serv, { version }) {
         else {
             player._client.write('block_change', {
                 location,
-                type: currentlyDugBlock.stateId
+                type: block.stateId
             });
             if (serv.supportFeature('acknowledgePlayerDigging')) {
                 player.writePacket('acknowledge_player_digging', {
                     sequenceId, // 1.19
                     location,
-                    block: currentlyDugBlock.stateId,
+                    block: block.stateId,
                     status: 2,
                     successful: false
                 });

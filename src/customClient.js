@@ -9,12 +9,15 @@ const states = require('minecraft-protocol/src/states')
 window.serverDataChannel ??= {}
 export const customCommunication = {
   sendData(data) {
-    // Every timer delivers the oldest packet, not its own: a browser runs a timer that was started by a nested timer (the server tick)
-    // up to 4 ms later than one started by a click, so a newer packet could overtake an older one.
     const waiting = this.waitingPackets ??= []
     waiting.push(data)
-    setTimeout(() => {
-      window.serverDataChannel[this.isServer ? 'emitClient' : 'emitServer'](waiting.shift())
+    if (this.packetQueueScheduled) return
+    this.packetQueueScheduled = true
+    queueMicrotask(() => {
+      this.packetQueueScheduled = false
+      const channel = window.serverDataChannel
+      const emit = channel[this.isServer ? 'emitClient' : 'emitServer']
+      while (waiting.length) emit(waiting.shift())
     })
   },
   receiverSetup(processData) {
