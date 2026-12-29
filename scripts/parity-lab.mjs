@@ -326,11 +326,8 @@ const scenarios = [
         await c.sleep(50)
       }
       c.bot.setControlState('forward', false)
+      c.bot.clearControlStates()
       await waitFor(hasCobble, 2000, 50, 'cobblestone pickup')
-      // return to the original block center so placement targets are stable across servers
-      await c.cmd(`/tp ${c.username} ${feet.x + 0.5} ${feet.y} ${feet.z + 0.5}`, 250)
-      await waitFor(() => Math.abs(c.pos().x - (feet.x + 0.5)) < 0.05 && Math.abs(c.pos().z - (feet.z + 0.5)) < 0.05, 1500, 50, 'returned to center')
-      await c.sleep(150)
       const afterMine = c.inventory()
       const pick = c.bot.inventory.items().find(i => i.name === 'stone_pickaxe')
       const durabilityAfterMine = pick?.durabilityUsed ?? null
@@ -341,11 +338,11 @@ const scenarios = [
       const cobble = c.bot.inventory.items().find(i => i.name === 'cobblestone')
       await c.bot.equip(cobble, 'hand')
       await c.bot.placeBlock(c.bot.blockAt(refPos), new Vec3(0, 1, 0))
-      await waitFor(() => c.blockAt(2, 0, 0) === 'cobblestone', 3000, 50, 'cobblestone placed')
+      await waitFor(() => c.bot.blockAt(placeTarget)?.name === 'cobblestone', 3000, 50, 'cobblestone placed')
       await c.sleep(250)
       return {
-        brokenBlock: c.blockAt(1, 0, 0),
-        placedBlock: c.blockAt(2, 0, 0),
+        brokenBlock: c.bot.blockAt(target)?.name ?? 'unknown',
+        placedBlock: c.bot.blockAt(placeTarget)?.name ?? 'unknown',
         afterMine,
         afterPlace: c.inventory(),
         durabilityAfterMine
@@ -431,6 +428,7 @@ const scenarios = [
       const zPos = feet.offset(0, 0, -2)
       await c.cmd(`/summon zombie ${zPos.x} ${zPos.y} ${zPos.z} {NoAI:1b}`, 400)
       const zombie = await waitFor(() => Object.values(c.bot.entities).find(e => e.name === 'zombie' && e !== c.bot.entity), 3000, 50, 'zombie entity')
+      await waitFor(() => entityHealth(zombie) === 20, 1500, 50, 'zombie full health')
       const healthBefore = entityHealth(zombie)
       c.bot.attack(zombie)
       await c.sleep(120)
@@ -489,7 +487,7 @@ const scenarios = [
       const coal = c.bot.inventory.items().find(i => i.name === 'coal')
       await furnace.putInput(raw.type, null, 1)
       await furnace.putFuel(coal.type, null, 1)
-      await c.sleep(11200)
+      await waitFor(() => furnace.outputItem()?.name === 'iron_ingot', 20000, 100, 'iron ingot smelted')
       const out = furnace.outputItem()
       const inp = furnace.inputItem()
       const fuel = furnace.fuelItem()
