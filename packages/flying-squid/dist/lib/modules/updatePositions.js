@@ -4,6 +4,35 @@ exports.entity = exports.player = void 0;
 const entityPackets_1 = require("../entityPackets");
 const vec3_1 = require("vec3");
 const player = function (player) {
+    const refreshWaterState = (position) => {
+        const isWater = (block) => {
+            if (!block)
+                return false;
+            if (block.name === 'water')
+                return true;
+            try {
+                return block.getProperties?.().waterlogged === true;
+            }
+            catch {
+                return false;
+            }
+        };
+        const positions = [
+            position.clone().floored(),
+            new vec3_1.Vec3(position.x, Math.floor(position.y + 1.62), position.z).floored()
+        ];
+        player.inWater = player.isInWater = positions.some((position) => {
+            const column = player.world.getLoadedColumnAt?.(position);
+            if (!column)
+                return false;
+            try {
+                return isWater(column.getBlock(new vec3_1.Vec3(position.x & 15, position.y, position.z & 15)));
+            }
+            catch {
+                return false;
+            }
+        });
+    };
     // 1.21.4 clientbound movement packets use a MovementFlags bitfield instead of a plain onGround boolean.
     const groundFrom = (onGround, flags) => {
         if (typeof onGround === 'boolean')
@@ -61,6 +90,7 @@ const player = function (player) {
         });
     }
     const receivedPosition = (position, onGround) => {
+        refreshWaterState(position);
         // The client is exactly where a teleport put it. Nothing moves then and nothing would check it off (move_cancel in safeZones.ts): its next step was taken back
         if (player.validateNextPosition && player.position.equals(position) && player.onGround === onGround)
             player.validateNextPosition = undefined;

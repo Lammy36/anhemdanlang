@@ -13,15 +13,35 @@ export const customCommunication = {
     waiting.push(data)
     if (this.packetQueueScheduled) return
     this.packetQueueScheduled = true
-    queueMicrotask(() => {
-      this.packetQueueScheduled = false
-      const channel = window.serverDataChannel
-      const emit = channel[this.isServer ? 'emitClient' : 'emitServer']
-      while (waiting.length) emit(waiting.shift())
-    })
+    const flush = () => {
+      const packets = waiting.splice(0)
+      let dispatchError
+      try {
+        const emit = this.channel[this.isServer ? 'emitClient' : 'emitServer']
+        for (const packet of packets) {
+          try {
+            emit(packet)
+          } catch (err) {
+            dispatchError ??= err
+          }
+        }
+      } finally {
+        this.packetQueueScheduled = false
+        if (waiting.length) {
+          this.packetQueueScheduled = true
+          queueMicrotask(flush)
+        }
+      }
+      if (dispatchError) queueMicrotask(() => { throw dispatchError })
+    }
+    queueMicrotask(flush)
+  },
+  clearQueue() {
+    this.waitingPackets?.splice(0)
+    this.packetQueueScheduled = false
   },
   receiverSetup(processData) {
-    window.serverDataChannel[this.isServer ? 'emitServer' : 'emitClient'] = (data) => {
+    this.channel[this.isServer ? 'emitServer' : 'emitClient'] = (data) => {
       processData(data)
     }
   }
@@ -32,6 +52,12 @@ class CustomChannelClient extends EventEmitter {
     super()
     this.version = version
     this.isServer = !!isServer
+    if (this.isServer) {
+      this.channel = {}
+      window.serverDataChannel = this.channel
+    } else {
+      this.channel = window.serverDataChannel
+    }
     this.state = states.HANDSHAKING
   }
 
@@ -52,6 +78,7 @@ class CustomChannelClient extends EventEmitter {
   // eslint-disable-next-line @typescript-eslint/adjacent-overload-signatures, grouped-accessor-pairs
   set state(newProperty) {
     const oldProperty = this.protocolState
+    if (oldProperty !== undefined) customCommunication.clearQueue.call(this)
     this.protocolState = newProperty
 
     this.setSerializer(this.protocolState)
@@ -60,6 +87,8 @@ class CustomChannelClient extends EventEmitter {
   }
 
   end(endReason, fullReason) {
+    customCommunication.clearQueue.call(this)
+    this.channel[this.isServer ? 'emitServer' : 'emitClient'] = undefined
     // eslint-disable-next-line unicorn/no-this-assignment
     const client = this
     if (client.state === states.PLAY) {

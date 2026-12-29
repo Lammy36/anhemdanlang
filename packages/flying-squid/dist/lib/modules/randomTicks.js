@@ -201,7 +201,7 @@ const server = function (serv) {
             if ((serv.randFloat?.() ?? Math.random()) < 1 / 7) {
                 // Only oak trees are generated here; other saplings stay ready until a full tree generator exists.
                 if (name === 'oak_sapling' && world)
-                    serv.growOakTree?.(world, x, y, z);
+                    serv.growOakTree?.(world, x, y, z).catch?.(err => serv.warn?.(`oak tree growth failed: ${err}`));
             }
             return undefined;
         }
@@ -234,17 +234,13 @@ const server = function (serv) {
         }
     };
     // A minimal deterministic oak tree for sapling growth (trunk + two leaf layers).
-    serv.growOakTree = (world, x, y, z) => {
+    serv.growOakTree = async (world, x, y, z) => {
         if (!world)
-            return;
+            return false;
         const height = 4 + (serv.randInt ? serv.randInt(0, 1) : 0);
-        const set = (dx, dy, dz, name) => {
-            const wx = x + dx, wy = y + dy, wz = z + dz;
-            const state = stateIdOf(name, name.endsWith('_leaves') ? { distance: 1, persistent: false, waterlogged: false } : {});
-            if (state !== undefined)
-                void serv.setBlock(world, new vec3_1.Vec3(wx, wy, wz), state, { tree: true });
-        };
-        for (let dy = 0; dy < height; dy++) set(0, dy, 0, 'oak_log');
+        const positions = [];
+        const add = (dx, dy, dz, name) => positions.push({ dx, dy, dz, name });
+        for (let dy = 0; dy < height; dy++) add(0, dy, 0, 'oak_log');
         for (let dy = height - 2; dy <= height + 1; dy++) {
             const radius = dy >= height ? 1 : 2;
             for (let dx = -radius; dx <= radius; dx++) {
@@ -253,13 +249,33 @@ const server = function (serv) {
                         continue;
                     if (Math.abs(dx) === radius && Math.abs(dz) === radius && (dy === height + 1 || (serv.randFloat ? serv.randFloat() < 0.5 : Math.random() < 0.5)))
                         continue;
-                    set(dx, dy, dz, 'oak_leaves');
+                    add(dx, dy, dz, 'oak_leaves');
                 }
             }
         }
+        for (const target of positions) {
+            const pos = new vec3_1.Vec3(x + target.dx, y + target.dy, z + target.dz);
+            const existing = await world.getBlock(pos);
+            if (existing && existing.type !== 0 && existing.boundingBox !== 'empty' && existing.material !== 'plant') {
+                return false;
+            }
+        }
+        for (const target of positions) {
+            const { dx, dy, dz, name } = target;
+            const wx = x + dx, wy = y + dy, wz = z + dz;
+            const state = stateIdOf(name, name.endsWith('_leaves') ? { distance: 1, persistent: false, waterlogged: false } : {});
+            if (state !== undefined)
+                await serv.setBlock(world, new vec3_1.Vec3(wx, wy, wz), state, { tree: true });
+        }
+        return true;
     };
     let tick = 0;
-    serv.on('tick', () => {
+    let ticking = false;
+    serv.on('tick', async () => {
+        if (ticking)
+            return;
+        ticking = true;
+        try {
         tick++;
         // Random ticks run every tick; keep a small guard so a world without players does no work.
         for (const world of Object.values(serv.worlds ?? {})) {
@@ -278,8 +294,12 @@ const server = function (serv) {
                 const cz = chunkZ * 16 + 8;
                 if (!players.some(p => Math.abs(p.position.x - cx) <= 128 && Math.abs(p.position.z - cz) <= 128))
                     continue;
-                void randomTickColumn(world, column, chunkX, chunkZ, players);
+                await randomTickColumn(world, column, chunkX, chunkZ, players);
             }
+        }
+        }
+        finally {
+            ticking = false;
         }
     });
 };

@@ -93,10 +93,13 @@ const player = function (player, serv, { version }) {
         if (customBreakTime !== undefined)
             return customBreakTime * 1000;
         const heldItem = player.inventory.slots[36 + player.heldItemSlot];
-        const enchantments = heldItem?.nbt?.value?.Enchantments?.value?.value?.map((ench) => ({
-            name: ench.id?.value ?? ench.id,
-            lvl: ench.lvl?.value ?? ench.lvl
-        })) ?? [];
+        let enchantments = [];
+        try {
+            enchantments = heldItem?.enchants ?? [];
+        }
+        catch {
+            enchantments = [];
+        }
         return block.digTime(heldItem?.type ?? null, false, !!player.inWater, !player.onGround, enchantments, player.effects ?? {});
     }
     let activeDig;
@@ -104,7 +107,7 @@ const player = function (player, serv, { version }) {
     function stopAnimation(dig) {
         if (!dig)
             return;
-        clearInterval(dig.animationInterval);
+        player.clearInterval(dig.animationInterval);
         player._writeOthersNearby('block_break_animation', {
             entityId: dig.animationId,
             location: dig.location,
@@ -123,8 +126,10 @@ const player = function (player, serv, { version }) {
             startDiggingTick: serv.tickCount,
             animationInterval: undefined
         };
-        updateAnimation();
-        activeDig.animationInterval = player.setInterval(updateAnimation, 100);
+        if (Number.isFinite(activeDig.expectedDiggingTime) && activeDig.expectedDiggingTime > 0) {
+            updateAnimation();
+            activeDig.animationInterval = player.setInterval(updateAnimation, 100);
+        }
         function updateAnimation() {
             const dig = activeDig;
             if (!dig || !sameLocation(dig.location, location))
@@ -256,7 +261,7 @@ const player = function (player, serv, { version }) {
             });
         }
         if (!stop && mayDig(location)) {
-            void breakBlock(location, block, directionVector, () => {
+            const broke = await breakBlock(location, block, directionVector, () => {
                 if (!serv.supportFeature('acknowledgePlayerDigging'))
                     return;
                 player._client.write('acknowledge_player_digging', {
@@ -267,6 +272,21 @@ const player = function (player, serv, { version }) {
                     successful: true
                 });
             });
+            if (!broke) {
+                player._client.write('block_change', {
+                    location,
+                    type: block.stateId
+                });
+                if (serv.supportFeature('acknowledgePlayerDigging')) {
+                    player.writePacket('acknowledge_player_digging', {
+                        sequenceId,
+                        location,
+                        block: block.stateId,
+                        status: 2,
+                        successful: false
+                    });
+                }
+            }
         }
         else {
             player._client.write('block_change', {

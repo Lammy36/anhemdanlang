@@ -2,6 +2,51 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.server = void 0;
 const perf_hooks_1 = require("perf_hooks");
+class UpdateHeap {
+    constructor() {
+        this.items = [];
+    }
+    get length() {
+        return this.items.length;
+    }
+    push(update) {
+        const items = this.items;
+        items.push(update);
+        let index = items.length - 1;
+        while (index > 0) {
+            const parent = Math.floor((index - 1) / 2);
+            if (items[parent].tick <= update.tick)
+                break;
+            items[index] = items[parent];
+            index = parent;
+        }
+        items[index] = update;
+    }
+    peek() {
+        return this.items[0];
+    }
+    pop() {
+        const items = this.items;
+        const first = items[0];
+        const last = items.pop();
+        if (items.length && last) {
+            let index = 0;
+            for (;;) {
+                const left = index * 2 + 1;
+                if (left >= items.length)
+                    break;
+                const right = left + 1;
+                const child = right < items.length && items[right].tick < items[left].tick ? right : left;
+                if (items[child].tick >= last.tick)
+                    break;
+                items[index] = items[child];
+                index = child;
+            }
+            items[index] = last;
+        }
+        return first;
+    }
+}
 class ChunkUpdates {
     chunks;
     constructor() {
@@ -57,17 +102,15 @@ const server = (serv, { version }) => {
     serv.updateBlock = (world, pos, fromTick, tick, forceNotify = false, data = null) => {
         // TODO: it would be better to know the list of loaded worlds at initialisation
         if (!worldUpdateQueue.has(world)) {
-            worldUpdateQueue.set(world, { updateQueue: [], updateSet: new Set() });
+            worldUpdateQueue.set(world, { updateQueue: new UpdateHeap(), updateSet: new Set() });
         }
         const { updateQueue, updateSet } = worldUpdateQueue.get(world);
         addUpdate(updateQueue, updateSet, { pos, fromTick, tick, forceNotify, data });
-        // TODO: use a binary heap to keep track of updates
-        updateQueue.sort((a, b) => a.tick - b.tick);
     };
     serv.notifyNeighborsOfStateChange = (world, pos, fromTick, tick, forceNotify = false, data = null) => {
         // TODO: it would be better to know the list of loaded worlds at initialisation
         if (!worldUpdateQueue.has(world)) {
-            worldUpdateQueue.set(world, { updateQueue: [], updateSet: new Set() });
+            worldUpdateQueue.set(world, { updateQueue: new UpdateHeap(), updateSet: new Set() });
         }
         const { updateQueue, updateSet } = worldUpdateQueue.get(world);
         addUpdate(updateQueue, updateSet, { pos: pos.offset(-1, 0, 0), fromTick, tick, forceNotify, data }); // east
@@ -76,13 +119,11 @@ const server = (serv, { version }) => {
         addUpdate(updateQueue, updateSet, { pos: pos.offset(0, 1, 0), fromTick, tick, forceNotify, data }); // up
         addUpdate(updateQueue, updateSet, { pos: pos.offset(0, 0, -1), fromTick, tick, forceNotify, data }); // north
         addUpdate(updateQueue, updateSet, { pos: pos.offset(0, 0, 1), fromTick, tick, forceNotify, data }); // south
-        // TODO: use a binary heap to keep track of updates
-        updateQueue.sort((a, b) => a.tick - b.tick);
     };
     serv.notifyNeighborsOfStateChangeDirectional = (world, pos, dir, fromTick, tick, forceNotify = false, data = null) => {
         // TODO: it would be better to know the list of loaded worlds at initialisation
         if (!worldUpdateQueue.has(world)) {
-            worldUpdateQueue.set(world, { updateQueue: [], updateSet: new Set() });
+            worldUpdateQueue.set(world, { updateQueue: new UpdateHeap(), updateSet: new Set() });
         }
         const { updateQueue, updateSet } = worldUpdateQueue.get(world);
         const p = pos.plus(dir);
@@ -98,8 +139,6 @@ const server = (serv, { version }) => {
             addUpdate(updateQueue, updateSet, { pos: p.offset(0, 0, -1), fromTick, tick, forceNotify, data }); // north
         if (dir.z !== -1)
             addUpdate(updateQueue, updateSet, { pos: p.offset(0, 0, 1), fromTick, tick, forceNotify, data }); // south
-        // TODO: use a binary heap to keep track of updates
-        updateQueue.sort((a, b) => a.tick - b.tick);
     };
     const updateHandlers = new Map();
     /**
@@ -114,15 +153,20 @@ const server = (serv, { version }) => {
         }
         updateHandlers.set(block.id, handler);
     };
+    let ticking = false;
     serv.on('tick', async (tickTime, curTick) => {
+        if (ticking)
+            return;
+        ticking = true;
+        try {
         for (const [world, { updateQueue, updateSet }] of worldUpdateQueue.entries()) {
             const start = perf_hooks_1.performance.now();
             const chunkUpdates = new ChunkUpdates();
             let updatesCount = 0;
             while (updatesCount < serv.MAX_UPDATES_PER_TICK && updateQueue.length > 0) {
-                if (updateQueue[0].tick > curTick)
+                if (updateQueue.peek().tick > curTick)
                     break; // We are done for this tick
-                const { pos, fromTick, tick, data, forceNotify } = updateQueue.shift();
+                const { pos, fromTick, tick, data, forceNotify } = updateQueue.pop();
                 const hash = pos + ',' + fromTick + ',' + tick + ',' + forceNotify;
                 updateSet.delete(hash);
                 // the neighbour of a changed block: it does not load its chunk, nobody would unload it again
@@ -160,6 +204,10 @@ const server = (serv, { version }) => {
                     serv.info(`[Block Update] Made ${updatesCount} (${sentUpdates}) updates, ${updateQueue.length} remainings (${fraction}% of tickTime)`);
                 }
             }
+        }
+        }
+        finally {
+            ticking = false;
         }
     });
 };

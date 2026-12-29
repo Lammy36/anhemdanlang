@@ -277,7 +277,31 @@ export async function connect (connectOptions: ConnectOptions) {
     miscUiState.disconnectedCleanup = {
       callback () {
         appViewer.resetBackend(true)
+        const serverToCleanup = localServer
         localServer = window.localServer = window.server = undefined
+        if (serverToCleanup) {
+          try {
+            serverToCleanup.stopTickInterval?.()
+          } catch (err) {
+            console.warn('Failed to stop local server ticks', err)
+          }
+          try {
+            for (const fn of serverToCleanup.cleanupFunctions ?? []) {
+              try {
+                fn()
+              } catch (err) {
+                console.warn('Failed to clean up local server resource', err)
+              }
+            }
+          } catch (err) {
+            console.warn('Failed to clean up local server', err)
+          }
+          try {
+            void Promise.resolve(serverToCleanup.quit?.()).catch(err => console.warn('Failed to quit local server', err))
+          } catch (err) {
+            console.warn('Failed to quit local server', err)
+          }
+        }
         gameAdditionalState.viewerConnection = false
 
         if (bot) {

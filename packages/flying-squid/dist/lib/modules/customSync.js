@@ -152,10 +152,10 @@ const player = (player, serv, options) => {
     });
     // Start periodic sync checks
     player.on('spawned', () => {
+        if (!options.clientCheckSync)
+            return;
         player.setInterval(() => {
-            if (options.clientCheckSync) {
-                serv.customSync.requestSync(player);
-            }
+            serv.customSync.requestSync(player);
         }, CHECK_INTERVAL);
     });
 };

@@ -17,6 +17,8 @@ const canFallThrough = (block) => {
     if (!block)
         return true;
     const n = block.name;
+    if (block.material === 'plant' || block.boundingBox === 'empty')
+        return true;
     return n === 'air' || n === 'cave_air' || n === 'void_air' || n === 'fire' || n === 'soul_fire' ||
         n === 'water' || n === 'lava' || n === 'bubble_column';
 };
@@ -80,31 +82,40 @@ const server = function (serv) {
             });
         }
     });
+    let ticking = false;
     serv.on('tick', async (_delta, tickCount) => {
-        for (const [key, entry] of [...scheduled]) {
-            if (entry.due > tickCount)
-                continue;
-            scheduled.delete(key);
-            const block = await blockAt(entry.world, entry.pos);
-            if (!block || !isFallingBlock(block.name))
-                continue;
-            await startFalling(entry.world, entry.pos, block);
-        }
-        for (let i = falling.length - 1; i >= 0; i--) {
-            const f = falling[i];
-            f.motionY = (f.motionY - 0.04) * 0.98;
-            f.y += f.motionY;
-            if (f.y <= f.targetY) {
-                falling.splice(i, 1);
-                const landing = new vec3_1.Vec3(f.x, f.targetY, f.z);
-                const existing = await blockAt(f.world, landing);
-                if (canFallThrough(existing)) {
-                    await serv.setBlock(f.world, landing, f.stateId, { fallingBlock: true });
-                }
-                else {
-                    serv.dropItem?.(f.world, landing.offset(0.5, 0.5, 0.5), f.blockName);
+        if (ticking)
+            return;
+        ticking = true;
+        try {
+            for (const [key, entry] of [...scheduled]) {
+                if (entry.due > tickCount)
+                    continue;
+                scheduled.delete(key);
+                const block = await blockAt(entry.world, entry.pos);
+                if (!block || !isFallingBlock(block.name))
+                    continue;
+                await startFalling(entry.world, entry.pos, block);
+            }
+            for (let i = falling.length - 1; i >= 0; i--) {
+                const f = falling[i];
+                f.motionY = (f.motionY - 0.04) * 0.98;
+                f.y += f.motionY;
+                if (f.y <= f.targetY) {
+                    falling.splice(i, 1);
+                    const landing = new vec3_1.Vec3(f.x, f.targetY, f.z);
+                    const existing = await blockAt(f.world, landing);
+                    if (canFallThrough(existing)) {
+                        await serv.setBlock(f.world, landing, f.stateId, { fallingBlock: true });
+                    }
+                    else {
+                        serv.dropItem?.(f.world, landing.offset(0.5, 0.5, 0.5), f.blockName);
+                    }
                 }
             }
+        }
+        finally {
+            ticking = false;
         }
     });
 };

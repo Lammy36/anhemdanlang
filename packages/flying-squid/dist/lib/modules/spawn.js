@@ -41,6 +41,9 @@ const server = function (serv, options) {
         entity.setInterval = (callback, ms) => {
             return entity.timerManager.setInterval(callback, ms);
         };
+        entity.clearInterval = (interval) => {
+            entity.timerManager.clearInterval(interval);
+        };
         entity.setTimeout = (callback, ms) => {
             return entity.timerManager.setTimeout(callback, ms);
         };

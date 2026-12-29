@@ -194,18 +194,27 @@ exports.server = server;
 const player = function (player, serv, { version }) {
     /** the last click on a block, and if the block took it */
     let blockClick;
-    const rollback = (position) => {
+    let lastPlaceSequence;
+    const canPlaceHeldItem = (item) => !!item && item.type !== -1 && !!serv.mcData.blocksByName[item.name];
+    const rollback = (position, heldItem) => {
+        if (!canPlaceHeldItem(heldItem))
+            return;
         void player.world.getBlock(position).then((block) => {
             player._client.write('block_change', {
                 location: position,
                 type: serv.supportFeature('theFlattening') ? block.stateId : block.type,
                 metadata: block.metadata
             });
-        });
+        }).catch(() => { });
     };
-    player._client.on('block_place', async ({ direction, location, cursorY, hand = 0 }) => {
+    player._client.on('block_place', async ({ direction, location, cursorY, hand = 0, sequence }) => {
         if (hand !== 0)
             return; // todo-low implement offhand
+        if (sequence !== undefined && sequence === lastPlaceSequence)
+            return;
+        if (sequence !== undefined)
+            lastPlaceSequence = sequence;
+        const heldItem = player.inventory.slots[36 + player.heldItemSlot];
         let clickTaken;
         blockClick = { time: serv.tickCount, taken: new Promise(resolve => { clickTaken = resolve; }) };
         // a chunk that fails to load must not leave the next item use waiting
@@ -225,27 +234,25 @@ const player = function (player, serv, { version }) {
         //@ts-ignore TODO
         block.direction = direction;
         if (direction === -1) {
-            rollback(referencePosition);
+            rollback(referencePosition, heldItem);
             return;
         }
         const directionVector = block.boundingBox === 'empty' ? new vec3_1.Vec3(0, 0, 0) : directionToVector[direction];
         const placedPosition = referencePosition.plus(directionVector);
         if (await interact(block)) {
             // cancel optimistic placement
-            rollback(placedPosition);
+            rollback(placedPosition, heldItem);
             return;
         }
         if (player.gameMode >= 2) {
-            rollback(placedPosition);
+            rollback(placedPosition, heldItem);
             return;
         }
-        const heldItem = player.inventory.slots[36 + player.heldItemSlot];
         if (!heldItem || direction === -1 || heldItem.type === -1) {
-            rollback(placedPosition);
             return;
         }
         if (placedPosition.equals(player.position.floored())) {
-            rollback(placedPosition);
+            rollback(placedPosition, heldItem);
             return;
         }
         const dx = player.position.x - (placedPosition.x + 0.5);
@@ -260,12 +267,12 @@ const player = function (player, serv, { version }) {
             half = 'bottom';
         const placed = await serv.blockFromItem({ item: heldItem, player, world: player.world, direction, angle, half, directionVector, referencePosition, placedPosition });
         if (!placed) {
-            rollback(placedPosition);
+            rollback(placedPosition, heldItem);
             return;
         }
         const { block: newBlock, stateId } = placed;
         if (serv.isBlockAllowed && !serv.isBlockAllowed(placedPosition, newBlock.id, { player, type: 'placeBlock' })) {
-            rollback(placedPosition);
+            rollback(placedPosition, heldItem);
             return;
         }
         player.emit('blockPlaced', newBlock);

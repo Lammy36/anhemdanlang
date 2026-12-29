@@ -53,7 +53,7 @@ const server = function (serv) {
             if (entity.type === 'mob' || entity.type === 'player' || entity.type === 'object')
                 await entity.sendPosition(position, onGround);
         }))
-            .then(() => { ticking = false; })
+            .finally(() => { ticking = false; })
             .catch((err) => setTimeout(() => { throw err; }, 0));
     });
 };
